@@ -1,0 +1,15 @@
+CasasCuba – resultados de pruebas
+Fecha: 2026-12-18 02:40:20 -0400
+Node: v22.23.5
+
+[SUPERADA]  Sintaxis JS (todos los archivos)
+[SUPERADA]  Pruebas unitarias (npm test)
+      # tests 30 # pass 30 # fail 0 
+[SUPERADA]  Navegador: catálogo público y fichas
+[SUPERADA]  Navegador: panel de administración (con CSP real de netlify.toml)
+[SUPERADA]  SQL: schema.sql, 1.ª ejecución
+[SUPERADA]  SQL: schema.sql, 2.ª ejecución (repetible)
+[SUPERADA]  SQL: seguridad RLS (anon / usuario normal / administrador)
+
+RESUMEN: 7 superadas · 0 fallan · 0 omitidas
+NO cubierto por estas pruebas: Supabase real, Netlify real, supabase-js real, teléfonos reales, WhatsApp real (ver README §8).

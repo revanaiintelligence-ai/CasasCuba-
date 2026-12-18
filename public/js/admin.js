@@ -1,0 +1,762 @@
+/* CasasCuba – panel de administración privado (todo en español).
+   Autenticación y permisos: Supabase Auth + políticas RLS. Aquí no hay secretos. */
+(function () {
+  'use strict';
+  var CC = window.CC, ENV = window.CC_ENV || {};
+  var e = CC.escapeHtml;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var app = $('#app');
+  var sb, G = { reps: [], cfg: {}, ubic: [] };
+  var FORM = null; // estado del formulario de propiedad
+  var PAG = 20;
+
+  // ---------------------------------------------------------------- utilidades
+  function toast(msg, error) {
+    var host = $('#toast'), d = document.createElement('div');
+    if (error) d.className = 'err';
+    d.textContent = msg; host.appendChild(d);
+    setTimeout(function () { d.remove(); }, error ? 7000 : 3500);
+  }
+  function traducir(m) {
+    m = String(m || '');
+    if (/Invalid login credentials/i.test(m)) return 'Correo o contraseña incorrectos.';
+    if (/row-level security|permission denied/i.test(m)) return 'No tienes permiso para hacer esto. Comprueba que tu usuario es administrador.';
+    if (/duplicate key/i.test(m)) return 'Ya existe un registro igual.';
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Sin conexión con el servidor. Revisa tu Internet e inténtalo otra vez.';
+    if (/JWT expired/i.test(m)) return 'Tu sesión caducó. Vuelve a entrar.';
+    return m;
+  }
+  function chk(res) { if (res && res.error) throw new Error(traducir(res.error.message)); return res; }
+  function fallo(err) { console.error(err); toast(err && err.message ? traducir(err.message) : 'Ocurrió un error.', true); }
+  function origen() { return (ENV.siteUrl || location.origin).replace(/\/+$/, ''); }
+  function enlaceDe(ref) { return CC.enlacePropiedad(origen(), ref); }
+  function copiar(texto) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(texto);
+    return new Promise(function (ok, no) {
+      var t = document.createElement('textarea'); t.value = texto; t.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy') ? ok() : no(); } catch (x) { no(x); } t.remove();
+    });
+  }
+  function copiarConAviso(texto, aviso) { copiar(texto).then(function () { toast(aviso || 'Copiado.'); }, function () { toast('No se pudo copiar. Selecciona el texto y cópialo a mano.', true); }); }
+  function numOrNull(v) { v = String(v == null ? '' : v).trim().replace(',', '.'); if (v === '') return null; var n = Number(v); return isFinite(n) ? n : NaN; }
+  function strOrNull(v) { v = String(v == null ? '' : v).trim(); return v === '' ? null : v; }
+  function fechaHora(s) { try { return new Date(s).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' }); } catch (x) { return ''; } }
+  function fechaCorta(s) { try { return new Date(s).toLocaleDateString('es', { day: '2-digit', month: 'short', year: 'numeric' }); } catch (x) { return ''; } }
+  function opts(mapa, sel, vacio) {
+    return (vacio != null ? '<option value="">' + e(vacio) + '</option>' : '') +
+      Object.keys(mapa).map(function (k) { return '<option value="' + e(k) + '"' + (String(sel) === String(k) ? ' selected' : '') + '>' + e(mapa[k]) + '</option>'; }).join('');
+  }
+  function repsOpts(sel) {
+    return '<option value="">Sin representante</option>' + G.reps.map(function (r) {
+      return '<option value="' + e(r.id) + '"' + (sel === r.id ? ' selected' : '') + '>' + e(r.nombre) + ' (' + e(r.whatsapp) + ')' + (r.activo ? '' : ' – inactivo') + '</option>';
+    }).join('');
+  }
+  async function fetchAll(construir) {
+    var out = [], paso = 1000;
+    for (var i = 0; i < 200; i++) {
+      var r = chk(await construir().range(i * paso, i * paso + paso - 1));
+      out = out.concat(r.data || []);
+      if (!r.data || r.data.length < paso) break;
+    }
+    return out;
+  }
+  function fotoPrincipalUrl(p) {
+    var fs = (p.fotos || []).slice().sort(function (a, b) { return (b.principal ? 1 : 0) - (a.principal ? 1 : 0) || (a.orden || 0) - (b.orden || 0); });
+    return fs[0] ? CC.fotoUrl(ENV.supabaseUrl, fs[0].thumb_path || fs[0].path) : '';
+  }
+  function esPublica(p) { return CC.ESTADOS_PUBLICOS.indexOf(p.estado) > -1; }
+
+  // ---------------------------------------------------------------- arranque / sesión
+  async function boot() {
+    if (!ENV.supabaseUrl || !ENV.anonKey) {
+      app.innerHTML = '<div class="login"><h1>Falta configurar la conexión</h1><p>Define <code>SUPABASE_URL</code> y <code>SUPABASE_ANON_KEY</code> en Netlify y vuelve a desplegar (README, paso 4).</p></div>';
+      return;
+    }
+    if (!window.supabase) {
+      app.innerHTML = '<div class="login"><h1>No se pudo cargar el panel</h1><p>No se descargó la librería de Supabase. Comprueba tu conexión a Internet y recarga la página.</p></div>';
+      return;
+    }
+    sb = window.supabase.createClient(ENV.supabaseUrl, ENV.anonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+    var s = await sb.auth.getSession();
+    if (s.data && s.data.session) await entrar(); else mostrarLogin();
+  }
+
+  function mostrarLogin(msg) {
+    app.innerHTML = '<form class="login" id="f-login" autocomplete="on">' +
+      '<p style="text-align:center;margin:0 0 10px"><img src="/img/logo.png" alt="CasasCuba Real Estate" width="212" height="105" style="display:inline-block;height:auto;max-width:70%;mix-blend-mode:lighten" data-quitar-si-error></p>' +
+      '<h1>Panel de administración</h1>' +
+      '<div class="campo"><label for="l-email">Correo electrónico</label><input id="l-email" type="email" autocomplete="username" required></div>' +
+      '<div class="campo"><label for="l-pass">Contraseña</label><input id="l-pass" type="password" autocomplete="current-password" required></div>' +
+      '<p class="error-txt" id="l-err" role="alert">' + e(msg || '') + '</p>' +
+      '<button class="btn" type="submit" style="width:100%">Entrar</button></form>';
+    $$('img[data-quitar-si-error]').forEach(function (img) { img.addEventListener('error', function () { img.remove(); }); });
+    $('#f-login').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var b = $('button', ev.target); b.disabled = true; $('#l-err').textContent = '';
+      var r = await sb.auth.signInWithPassword({ email: $('#l-email').value.trim(), password: $('#l-pass').value });
+      b.disabled = false;
+      if (r.error) { $('#l-err').textContent = traducir(r.error.message); return; }
+      await entrar();
+    });
+  }
+
+  async function salir() { await sb.auth.signOut(); location.hash = ''; mostrarLogin(); }
+
+  async function entrar() {
+    var r = await sb.rpc('is_admin');
+    if (r.error || r.data !== true) {
+      app.innerHTML = '<div class="login"><h1>Sin permisos</h1><p>Tu usuario ha entrado correctamente, pero todavía no es administrador del catálogo. Sigue el paso 3 del README para autorizarlo.</p><button class="btn" id="b-salir" style="width:100%">Salir</button></div>';
+      $('#b-salir').addEventListener('click', salir);
+      return;
+    }
+    await cargarBase();
+    pintarMarco();
+    window.addEventListener('hashchange', ruta);
+    ruta();
+  }
+
+  async function cargarBase() {
+    var res = await Promise.all([
+      sb.from('representantes').select('*').order('orden'),
+      sb.from('config').select('valor').eq('clave', 'general').maybeSingle(),
+      sb.from('ubicaciones').select('*').order('provincia').order('municipio')
+    ]);
+    G.reps = chk(res[0]).data || [];
+    G.cfg = Object.assign({}, CC.CONFIG_POR_DEFECTO, (res[1].data && res[1].data.valor) || {});
+    G.ubic = chk(res[2]).data || [];
+  }
+
+  // ---------------------------------------------------------------- marco y rutas
+  var MENU = [
+    ['#/panel', 'Panel general'], ['#/nueva', 'Añadir propiedad'], ['#/propiedades', 'Todas las propiedades'],
+    ['#/propiedades?estado=publicado', 'Propiedades publicadas'], ['#/propiedades?estado=pendiente', 'Propiedades pendientes'],
+    ['#/propiedades?estado=borrador', 'Borradores'], ['#/propiedades?estado=reservado', 'Propiedades reservadas'],
+    ['#/propiedades?estado=vendido', 'Propiedades vendidas'], ['#/propiedades?estado=alquilado', 'Propiedades alquiladas'],
+    ['#/propiedades?estado=retirado', 'Propiedades retiradas'], ['-'],
+    ['#/ubicaciones', 'Categorías y ubicaciones'], ['#/whatsapp', 'Configuración de WhatsApp'],
+    ['#/catalogo', 'Configuración del catálogo'], ['#/estadisticas', 'Estadísticas']
+  ];
+
+  function pintarMarco() {
+    app.innerHTML = '<header class="a-top"><button class="a-burger" id="a-burger" aria-label="Abrir menú" aria-expanded="false">☰</button>' +
+      '<img src="/img/logo.png" alt="" width="72" height="36" style="height:36px;width:auto;mix-blend-mode:lighten" data-quitar-si-error><span class="marca-texto">CasasCuba <em style="color:var(--oro);font-style:normal">Panel</em></span><span class="sp"></span>' +
+      '<a class="btn btn-sec btn-peq" href="/" target="_blank" rel="noopener">Ver catálogo</a>' +
+      '<button class="btn btn-sec btn-peq" id="a-salir">Salir</button></header>' +
+      '<nav class="a-nav" id="a-nav" aria-label="Menú del panel">' + MENU.map(function (m) {
+        return m[0] === '-' ? '<hr>' : '<a href="' + m[0] + '" data-h="' + m[0] + '">' + e(m[1]) + '</a>';
+      }).join('') + '</nav><main class="a-main" id="vista"></main>';
+    // Sin atributos onerror en línea: la CSP del panel los bloquea. El listener se añade aquí.
+    $$('img[data-quitar-si-error]').forEach(function (img) { img.addEventListener('error', function () { img.remove(); }); });
+    $('#a-burger').addEventListener('click', function () {
+      var n = $('#a-nav'); n.classList.toggle('abierto'); $('#a-burger').setAttribute('aria-expanded', String(n.classList.contains('abierto')));
+    });
+    $('#a-nav').addEventListener('click', function (ev) { if (ev.target.tagName === 'A') $('#a-nav').classList.remove('abierto'); });
+    $('#a-salir').addEventListener('click', salir);
+  }
+
+  function ruta() {
+    if (!$('#vista')) return;
+    var h = (location.hash || '#/panel').slice(2), partes = h.split('?'), seg = partes[0].split('/'), p = new URLSearchParams(partes[1] || '');
+    var actual = '#/' + h;
+    $$('#a-nav a').forEach(function (a) { a.classList.toggle('activo', a.getAttribute('data-h') === actual); });
+    window.scrollTo(0, 0);
+    var vista = $('#vista');
+    vista.innerHTML = '<p class="cargando">Cargando…</p>';
+    var vistas = {
+      panel: function () { return vistaPanel(); },
+      nueva: function () { return vistaForm(null); },
+      editar: function () { return vistaForm(seg[1]); },
+      propiedades: function () { return vistaLista(p); },
+      ubicaciones: vistaUbicaciones, whatsapp: vistaWhatsApp, catalogo: vistaCatalogo, estadisticas: vistaEstadisticas
+    };
+    var f = vistas[seg[0]] || vistas.panel;
+    Promise.resolve().then(f).catch(function (err) { fallo(err); vista.innerHTML = '<p class="aviso-config">No se pudo cargar esta pantalla: ' + e(err.message) + '</p>'; });
+  }
+
+  // ---------------------------------------------------------------- estadísticas / panel
+  var COLS_LIGERAS = 'id,referencia,titulo,tipo,operacion,estado,municipio,moneda,created_at';
+  async function cargarLigeras() { return fetchAll(function () { return sb.from('propiedades').select(COLS_LIGERAS).order('created_at', { ascending: false }); }); }
+  function contar(arr, fn) { var o = {}; arr.forEach(function (x) { var k = fn(x); if (k != null && k !== '') o[k] = (o[k] || 0) + 1; }); return o; }
+  function barras(obj, etiquetas) {
+    var ks = Object.keys(obj).sort(function (a, b) { return obj[b] - obj[a]; }).slice(0, 12);
+    if (!ks.length) return '<p class="peq">Sin datos todavía.</p>';
+    var max = obj[ks[0]];
+    return ks.map(function (k) {
+      return '<div class="barra"><span>' + e(etiquetas ? (etiquetas[k] || k) : k) + '</span><div class="pista"><div class="relleno" style="width:' + Math.round(obj[k] / max * 100) + '%"></div></div><span class="n">' + obj[k] + '</span></div>';
+    }).join('');
+  }
+  function tarjetaNum(n, txt, href) { return '<a class="num" href="' + href + '"><b>' + n + '</b><span>' + e(txt) + '</span></a>'; }
+  function resumenNums(t) {
+    var c = contar(t, function (x) { return x.estado; });
+    return '<div class="tarjetas-n">' +
+      tarjetaNum(t.length, 'Registradas', '#/propiedades') + tarjetaNum(c.publicado || 0, 'Publicadas', '#/propiedades?estado=publicado') +
+      tarjetaNum(c.pendiente || 0, 'Pendientes', '#/propiedades?estado=pendiente') + tarjetaNum(c.reservado || 0, 'Reservadas', '#/propiedades?estado=reservado') +
+      tarjetaNum(c.vendido || 0, 'Vendidas', '#/propiedades?estado=vendido') + tarjetaNum(c.alquilado || 0, 'Alquiladas', '#/propiedades?estado=alquilado') + '</div>';
+  }
+  function listaUltimas(t, n) {
+    return t.slice(0, n).map(function (p) {
+      return '<p style="margin:0 0 8px"><a href="#/editar/' + e(p.id) + '"><strong>' + e(p.referencia) + '</strong></a> · ' + e(p.titulo) +
+        ' <span class="estado-pill estado-' + e(p.estado) + '">' + e(CC.ESTADOS[p.estado]) + '</span> <span class="peq">' + e(fechaCorta(p.created_at)) + '</span></p>';
+    }).join('') || '<p class="peq">Todavía no hay propiedades.</p>';
+  }
+
+  // Enlaces a los servicios y comprobación real de la base de datos (no simula una conexión).
+  function bloqueConexiones() {
+    return '<div class="panel-bloque" id="conexiones"><h2>Conexiones</h2>' +
+      '<p class="ayuda">Enlaces a los servicios del proyecto y comprobación en vivo de la base de datos.</p>' +
+      '<p><a class="btn" href="https://claude.ai/customize/connectors/integration-github" target="_blank" rel="noopener">Conectar GitHub</a> ' +
+      '<a class="btn" href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Conectar Supabase</a> ' +
+      '<button type="button" class="btn" id="b-probar-sb">Comprobar Supabase</button></p>' +
+      '<p class="ayuda">Los botones «Conectar» abren los conectores de Claude. «Comprobar Supabase» prueba la conexión real de este panel.</p>' +
+      '<p id="estado-sb" class="ayuda" aria-live="polite"></p></div>';
+  }
+
+  function activarConexiones() {
+    var b = $('#b-probar-sb');
+    if (!b) return;
+    b.addEventListener('click', async function () {
+      var out = $('#estado-sb');
+      out.textContent = 'Comprobando…';
+      try {
+        chk(await sb.from('config').select('clave').limit(1));
+        out.textContent = 'Conexión correcta con Supabase.';
+      } catch (err) {
+        out.textContent = 'No se pudo conectar con Supabase: ' + (err && err.message ? traducir(err.message) : 'error desconocido') + '.';
+      }
+    });
+  }
+
+  async function vistaPanel() {
+    var t = await cargarLigeras();
+    $('#vista').innerHTML = '<h1>Panel general</h1>' + resumenNums(t) +
+      '<p><a class="btn" href="#/nueva">+ Añadir propiedad</a></p>' + bloqueConexiones() +
+      '<div class="panel-bloque"><h2>Últimas propiedades</h2>' + listaUltimas(t, 6) + '</div>';
+    activarConexiones();
+  }
+
+  async function vistaEstadisticas() {
+    var t = await cargarLigeras();
+    var disp = t.filter(function (x) { return x.estado === 'publicado'; });
+    var porTipo = contar(disp, function (x) { return x.tipo; });
+    $('#vista').innerHTML = '<h1>Estadísticas</h1>' + resumenNums(t) +
+      '<div class="tarjetas-n">' + tarjetaNum(porTipo.casa || 0, 'Casas disponibles', '#/propiedades?estado=publicado&tipo=casa') +
+      tarjetaNum(porTipo.apartamento || 0, 'Apartamentos disponibles', '#/propiedades?estado=publicado&tipo=apartamento') +
+      tarjetaNum(porTipo.terreno || 0, 'Terrenos disponibles', '#/propiedades?estado=publicado&tipo=terreno') + '</div>' +
+      '<div class="panel-bloque"><h2>Propiedades por estado</h2>' + barras(contar(t, function (x) { return x.estado; }), CC.ESTADOS) + '</div>' +
+      '<div class="panel-bloque"><h2>Propiedades por municipio</h2>' + barras(contar(t, function (x) { return x.municipio; })) + '</div>' +
+      '<div class="panel-bloque"><h2>Propiedades por moneda</h2>' + barras(contar(t, function (x) { return x.moneda || 'Sin precio'; })) + '</div>' +
+      '<div class="panel-bloque"><h2>Últimas propiedades incorporadas</h2>' + listaUltimas(t, 8) + '</div>';
+  }
+
+  // ---------------------------------------------------------------- lista de propiedades
+  function filtrosDe(p) {
+    return { estado: p.get('estado') || '', q: p.get('q') || '', rep: p.get('rep') || '', tipo: p.get('tipo') || '',
+      pmin: p.get('pmin') || '', pmax: p.get('pmax') || '', pag: parseInt(p.get('pag') || '0', 10) || 0 };
+  }
+  function aplicarFiltros(q, f) {
+    if (f.estado) q = q.eq('estado', f.estado);
+    if (f.tipo) q = q.eq('tipo', f.tipo);
+    if (f.rep) q = q.eq('representante_id', f.rep);
+    var mn = numOrNull(f.pmin), mx = numOrNull(f.pmax);
+    if (mn != null && !isNaN(mn)) q = q.gte('precio', mn);
+    if (mx != null && !isNaN(mx)) q = q.lte('precio', mx);
+    var b = CC.sanitizarBusqueda(f.q);
+    if (b) q = q.or('referencia.ilike.*' + b + '*,titulo.ilike.*' + b + '*,municipio.ilike.*' + b + '*,zona.ilike.*' + b + '*');
+    return q;
+  }
+
+  function filaProp(p) {
+    var img = fotoPrincipalUrl(p), rep = G.reps.filter(function (r) { return r.id === p.representante_id; })[0];
+    var pub = esPublica(p);
+    return '<div class="fila-prop" data-id="' + e(p.id) + '" data-ref="' + e(p.referencia) + '" data-estado="' + e(p.estado) + '">' +
+      '<div class="mini-foto">' + (img ? '<img src="' + e(img) + '" alt="" loading="lazy">' : '') + '</div>' +
+      '<div><h3>' + e(p.referencia) + ' · ' + e(p.titulo) + '</h3>' +
+      '<p class="peq" style="margin:0">' + e(CC.TIPOS[p.tipo]) + ' en ' + e(CC.OPERACIONES[p.operacion].toLowerCase()) + ' · ' + e(CC.ubicacionCorta(p)) + '</p>' +
+      '<p style="margin:2px 0"><strong>' + e(CC.formatoPrecio(p.precio, p.moneda)) + '</strong> ' +
+      '<span class="estado-pill estado-' + e(p.estado) + '">' + e(CC.ESTADOS[p.estado]) + '</span>' + (p.destacada ? ' <span class="etq etq-oro">Destacada</span>' : '') + '</p>' +
+      '<p class="peq" style="margin:0">' + (rep ? 'Representante: ' + e(rep.nombre) + ' · ' : '') + 'Actualizada ' + e(fechaCorta(p.updated_at)) + '</p></div>' +
+      '<div class="acciones">' +
+      '<a class="btn btn-peq" href="#/editar/' + e(p.id) + '">Editar</a>' +
+      '<select class="est" data-act="estado" aria-label="Cambiar estado">' + opts(CC.ESTADOS, p.estado) + '</select>' +
+      (pub ? '<a class="btn btn-sec btn-peq" href="/p/' + e(p.referencia) + '" target="_blank" rel="noopener">Ver ficha</a>' : '') +
+      '<button class="btn btn-sec btn-peq" data-act="copiar-enlace">Copiar enlace</button>' +
+      '<button class="btn btn-sec btn-peq" data-act="copiar-desc">Copiar descripción</button>' +
+      '<button class="btn btn-sec btn-peq" data-act="duplicar">Duplicar</button>' +
+      (pub ? '<a class="btn btn-sec btn-peq" href="/p/' + e(p.referencia) + '?imprimir=1" target="_blank" rel="noopener">PDF</a>' : '') +
+      '<button class="btn btn-peligro btn-peq" data-act="eliminar">Eliminar</button></div></div>';
+  }
+
+  async function vistaLista(params) {
+    var f = filtrosDe(params);
+    var sel = '*,fotos(path,thumb_path,principal,orden)';
+    var q = aplicarFiltros(sb.from('propiedades').select(sel, { count: 'exact' }), f)
+      .order('updated_at', { ascending: false })
+      .order('principal', { referencedTable: 'fotos', ascending: false }).order('orden', { referencedTable: 'fotos', ascending: true })
+      .limit(1, { referencedTable: 'fotos' })
+      .range(f.pag * PAG, f.pag * PAG + PAG - 1);
+    var r = chk(await q);
+    var total = r.count || 0, paginas = Math.max(1, Math.ceil(total / PAG));
+    var titulo = f.estado ? 'Propiedades – ' + CC.ESTADOS[f.estado] : 'Todas las propiedades';
+    $('#vista').innerHTML = '<h1>' + e(titulo) + '</h1>' +
+      '<form class="f-linea" id="f-lista">' +
+      '<div><label for="s-q">Buscar (referencia, municipio, zona, título)</label><input id="s-q" type="search" value="' + e(f.q) + '"></div>' +
+      '<div><label for="s-estado">Estado</label><select id="s-estado">' + opts(CC.ESTADOS, f.estado, 'Todos') + '</select></div>' +
+      '<div><label for="s-tipo">Tipo</label><select id="s-tipo">' + opts(CC.TIPOS, f.tipo, 'Todos') + '</select></div>' +
+      '<div><label for="s-rep">Representante</label><select id="s-rep"><option value="">Todos</option>' + G.reps.map(function (x) { return '<option value="' + e(x.id) + '"' + (f.rep === x.id ? ' selected' : '') + '>' + e(x.nombre) + '</option>'; }).join('') + '</select></div>' +
+      '<div><label for="s-pmin">Precio desde</label><input id="s-pmin" type="number" min="0" value="' + e(f.pmin) + '"></div>' +
+      '<div><label for="s-pmax">Precio hasta</label><input id="s-pmax" type="number" min="0" value="' + e(f.pmax) + '"></div>' +
+      '<div><button class="btn" type="submit" style="width:100%">Filtrar</button></div></form>' +
+      '<p class="peq">' + total + ' propiedad' + (total === 1 ? '' : 'es') + ' · <button class="btn btn-sec btn-peq" id="b-csv">Exportar a CSV (Excel)</button></p>' +
+      ((r.data || []).map(filaProp).join('') || '<p class="vacio">No hay propiedades con estos filtros.</p>') +
+      '<div class="pag"><button class="btn btn-sec btn-peq" id="p-ant"' + (f.pag <= 0 ? ' disabled' : '') + '>← Anterior</button><span>Página ' + (f.pag + 1) + ' de ' + paginas + '</span><button class="btn btn-sec btn-peq" id="p-sig"' + (f.pag + 1 >= paginas ? ' disabled' : '') + '>Siguiente →</button></div>';
+
+    function ir(extra) {
+      var n = new URLSearchParams();
+      var v = { q: $('#s-q').value.trim(), estado: $('#s-estado').value, tipo: $('#s-tipo').value, rep: $('#s-rep').value, pmin: $('#s-pmin').value, pmax: $('#s-pmax').value };
+      Object.keys(extra || {}).forEach(function (k) { v[k] = extra[k]; });
+      Object.keys(v).forEach(function (k) { if (v[k] !== '' && v[k] != null && v[k] !== 0) n.set(k, v[k]); });
+      location.hash = '#/propiedades' + (n.toString() ? '?' + n.toString() : '');
+    }
+    $('#f-lista').addEventListener('submit', function (ev) { ev.preventDefault(); ir({ pag: 0 }); });
+    $('#p-ant').addEventListener('click', function () { ir({ pag: f.pag - 1 }); });
+    $('#p-sig').addEventListener('click', function () { ir({ pag: f.pag + 1 }); });
+    $('#b-csv').addEventListener('click', function () { exportarCSV(f).catch(fallo); });
+    $('#vista').onclick = accionesLista;
+    $('#vista').onchange = function (ev) { if (ev.target.getAttribute('data-act') === 'estado') cambiarEstado(ev.target); };
+  }
+
+  async function accionesLista(ev) {
+    var b = ev.target.closest('[data-act]'); if (!b || b.tagName === 'SELECT') return;
+    var fila = b.closest('.fila-prop'), id = fila.getAttribute('data-id'), ref = fila.getAttribute('data-ref'), act = b.getAttribute('data-act');
+    try {
+      if (act === 'copiar-enlace') copiarConAviso(enlaceDe(ref), 'Enlace copiado: ' + enlaceDe(ref));
+      else if (act === 'copiar-desc') {
+        var d = chk(await sb.from('propiedades').select('titulo,descripcion,precio,moneda,municipio,zona').eq('id', id).single()).data;
+        copiarConAviso(d.descripcion || d.titulo, d.descripcion ? 'Descripción copiada.' : 'Esta propiedad no tiene descripción; se copió el título.');
+      }
+      else if (act === 'duplicar') await duplicar(id);
+      else if (act === 'eliminar') await eliminar(id, ref, fila);
+    } catch (err) { fallo(err); }
+  }
+
+  async function cambiarEstado(selEl) {
+    var fila = selEl.closest('.fila-prop'), id = fila.getAttribute('data-id'), ref = fila.getAttribute('data-ref'), nuevo = selEl.value;
+    try {
+      chk(await sb.from('propiedades').update({ estado: nuevo }).eq('id', id));
+      fila.setAttribute('data-estado', nuevo);
+      toast(ref + ': ' + CC.ESTADOS[nuevo] + (CC.ESTADOS_PUBLICOS.indexOf(nuevo) > -1 ? ' · enlace activo' : ''));
+      ruta();
+    } catch (err) { fallo(err); ruta(); }
+  }
+
+  async function duplicar(id) {
+    var o = chk(await sb.from('propiedades').select('*').eq('id', id).single()).data;
+    ['id', 'referencia', 'created_at', 'updated_at', 'publicada_at'].forEach(function (k) { delete o[k]; });
+    o.titulo = o.titulo + ' (copia)'; o.estado = 'borrador'; o.destacada = false;
+    // La copia es una propiedad nueva: no hereda el nivel de verificación (solo se asigna a mano) ni las fotos de la original.
+    o.verificacion = null; o.enlaces_fotos = [];
+    var n = chk(await sb.from('propiedades').insert(o).select().single()).data;
+    toast('Copia creada como borrador: ' + n.referencia + ' (sin fotografías ni nivel de verificación).');
+    location.hash = '#/editar/' + n.id;
+  }
+
+  async function eliminar(id, ref, fila) {
+    if (!window.confirm('¿Eliminar definitivamente la propiedad ' + ref + ' y todas sus fotografías?\n\nEsta acción no se puede deshacer. Si solo quieres ocultarla, cámbiala a "Retirado".')) return;
+    var fotos = chk(await sb.from('fotos').select('path,thumb_path').eq('propiedad_id', id)).data || [];
+    chk(await sb.from('propiedades').delete().eq('id', id));
+    var rutas = []; fotos.forEach(function (f) { if (f.path) rutas.push(f.path); if (f.thumb_path) rutas.push(f.thumb_path); });
+    if (rutas.length) { try { await sb.storage.from('fotos').remove(rutas); } catch (x) { console.warn(x); } }
+    toast('Propiedad ' + ref + ' eliminada.');
+    ruta();
+  }
+
+  // CSV con ; y BOM para que Excel en español lo abra en columnas
+  var CSV_COLS = ['referencia', 'titulo', 'tipo', 'operacion', 'estado', 'provincia', 'municipio', 'zona', 'direccion', 'precio', 'moneda', 'negociable',
+    'habitaciones', 'banos', 'superficie_construida', 'superficie_terreno', 'plantas', 'verificacion', 'representante', 'whatsapp', 'enlace', 'creada', 'actualizada'];
+  async function exportarCSV(f) {
+    toast('Preparando archivo…');
+    var filas = await fetchAll(function () { return aplicarFiltros(sb.from('propiedades').select('*'), f).order('referencia'); });
+    function cel(v) {
+      v = v == null ? '' : String(v);
+      if (/^[=@\t\r]|^[+\-][^\d\s]/.test(v)) v = "'" + v; // evita que Excel ejecute fórmulas escritas en un texto
+      return /[;"\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    }
+    var lineas = [CSV_COLS.join(';')];
+    filas.forEach(function (p) {
+      var rep = G.reps.filter(function (r) { return r.id === p.representante_id; })[0] || {};
+      var o = Object.assign({}, p, {
+        tipo: CC.TIPOS[p.tipo], operacion: CC.OPERACIONES[p.operacion], estado: CC.ESTADOS[p.estado], negociable: p.negociable ? 'Sí' : 'No',
+        verificacion: p.verificacion ? CC.VERIFICACION[p.verificacion] : '', representante: rep.nombre || '', whatsapp: CC.normalizarWhatsApp(p.whatsapp_override || rep.whatsapp || ''),
+        enlace: enlaceDe(p.referencia), creada: p.created_at, actualizada: p.updated_at
+      });
+      lineas.push(CSV_COLS.map(function (c) { return cel(o[c]); }).join(';'));
+    });
+    var blob = new Blob(['\ufeff' + lineas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'casascuba-propiedades-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    toast(filas.length + ' propiedades exportadas.');
+  }
+
+  // ---------------------------------------------------------------- imágenes (optimización en el navegador)
+  function cargarImagen(file) {
+    if (window.createImageBitmap) {
+      return createImageBitmap(file, { imageOrientation: 'from-image' }).catch(function () { return viaImg(file); });
+    }
+    return viaImg(file);
+  }
+  function viaImg(file) {
+    return new Promise(function (ok, no) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () { URL.revokeObjectURL(u); ok(im); };
+      im.onerror = function () { URL.revokeObjectURL(u); no(new Error('No se pudo leer la imagen "' + file.name + '".')); };
+      im.src = u;
+    });
+  }
+  function redimensionar(img, max, calidad) {
+    var w = img.width || img.naturalWidth, h = img.height || img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+    var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+    return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(new Error('No se pudo comprimir la imagen.')); }, 'image/jpeg', calidad); });
+  }
+  async function prepararFoto(file) {
+    var img = await cargarImagen(file);
+    var full = await redimensionar(img, 1600, 0.82), thumb = await redimensionar(img, 480, 0.78);
+    if (img.close) img.close();
+    return { full: full, thumb: thumb };
+  }
+  function uid() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+
+  // ---------------------------------------------------------------- formulario de propiedad
+  function sugerencias() {
+    var provs = {}, muns = {}, zonas = {};
+    G.ubic.forEach(function (u) { provs[u.provincia] = 1; muns[u.municipio] = 1; if (u.zona) zonas[u.zona] = 1; });
+    function dl(id, o) { return '<datalist id="' + id + '">' + Object.keys(o).sort().map(function (k) { return '<option value="' + e(k) + '">'; }).join('') + '</datalist>'; }
+    return dl('dl-prov', provs) + dl('dl-mun', muns) + dl('dl-zona', zonas);
+  }
+  function fld(id, label, val, o) {
+    o = o || {};
+    var t = o.tipo || 'text';
+    if (t === 'textarea') return '<div class="' + (o.ancho === false ? '' : 'ancho') + '"><label for="f-' + id + '">' + e(label) + '</label><textarea id="f-' + id + '" rows="' + (o.filas || 4) + '">' + e(val == null ? '' : val) + '</textarea>' + (o.ayuda ? '<p class="ayuda">' + e(o.ayuda) + '</p>' : '') + '</div>';
+    return '<div><label for="f-' + id + '">' + e(label) + (o.req ? ' *' : '') + '</label><input id="f-' + id + '" type="' + t + '" value="' + e(val == null ? '' : val) + '"' +
+      (o.list ? ' list="' + o.list + '"' : '') + (t === 'number' ? ' min="0" step="any" inputmode="decimal"' : '') + (o.ph ? ' placeholder="' + e(o.ph) + '"' : '') + (o.req ? ' required' : '') + '>' + (o.ayuda ? '<p class="ayuda">' + e(o.ayuda) + '</p>' : '') + '</div>';
+  }
+  function chkf(id, label, val) { return '<label class="chk"><input type="checkbox" id="f-' + id + '"' + (val ? ' checked' : '') + '> ' + e(label) + '</label>'; }
+
+  async function vistaForm(id) {
+    var p = {};
+    FORM = { id: id, fotos: [], quitadas: [], ocupado: false };
+    if (id) {
+      p = chk(await sb.from('propiedades').select('*,fotos(*)').eq('id', id).single()).data;
+      (p.fotos || []).sort(function (a, b) { return (a.orden || 0) - (b.orden || 0); }).forEach(function (f) {
+        FORM.fotos.push({ key: f.id, id: f.id, path: f.path, thumb_path: f.thumb_path, url: CC.fotoUrl(ENV.supabaseUrl, f.thumb_path || f.path), principal: !!f.principal });
+      });
+      FORM.ref = p.referencia;
+    } else {
+      p = { tipo: 'casa', operacion: 'venta', estado: 'borrador', moneda: 'USD', negociable: false, otras_caracteristicas: [], enlaces_fotos: [] };
+    }
+    if (FORM.fotos.length && !FORM.fotos.some(function (f) { return f.principal; })) FORM.fotos[0].principal = true;
+
+    var v = $('#vista');
+    v.innerHTML = '<h1>' + (id ? 'Editar propiedad ' + e(p.referencia) : 'Añadir propiedad') + '</h1>' +
+      (id ? '<p class="peq" id="fechas-prop">Creada: ' + e(fechaHora(p.created_at)) + ' · Última actualización: ' + e(fechaHora(p.updated_at)) + '</p>' : '') + sugerencias() +
+      '<form id="f-prop" novalidate>' +
+      '<details class="form-sec" open><summary>1. Identificación</summary><div class="form-cuerpo">' +
+        '<div><label>Referencia</label><div class="ref-fija">' + (id ? e(p.referencia) : 'Automática al guardar') + '</div><p class="ayuda">No cambia nunca, aunque edites el precio.</p></div>' +
+        '<div class="ancho">' + fld('titulo', 'Título de la propiedad', p.titulo, { req: true, ph: 'Ej.: Casa de 3 cuartos con patio en Miramar' }) + '</div>' +
+        '<div><label for="f-tipo">Tipo de inmueble *</label><select id="f-tipo">' + opts(CC.TIPOS, p.tipo) + '</select></div>' +
+        '<div><label for="f-operacion">Operación *</label><select id="f-operacion">' + opts(CC.OPERACIONES, p.operacion) + '</select></div>' +
+        '<div><label for="f-estado">Estado de publicación</label><select id="f-estado">' + opts(CC.ESTADOS, p.estado) + '</select></div>' +
+        '<div><label for="f-verificacion">Nivel de verificación (lo asigna solo el administrador)</label><select id="f-verificacion">' + opts(CC.VERIFICACION, p.verificacion || '', 'Sin nivel asignado') + '</select></div>' +
+        '<div><label for="f-representante_id">Representante asignado</label><select id="f-representante_id">' + repsOpts(p.representante_id) + '</select></div>' +
+        fld('whatsapp_override', 'Otro número de WhatsApp (opcional)', p.whatsapp_override, { tipo: 'tel', ph: '+53 5xxxxxxx', ayuda: 'Si lo rellenas, tiene prioridad sobre el del representante.' }) +
+        chkf('destacada', 'Mostrar como destacada en el inicio', p.destacada) +
+      '</div></details>' +
+      '<details class="form-sec" open><summary>2. Ubicación</summary><div class="form-cuerpo"><p class="ayuda ancho" style="margin:0">Todo lo que escribas en este apartado se muestra en la ficha pública.</p>' +
+        fld('provincia', 'Provincia', p.provincia, { list: 'dl-prov' }) + fld('municipio', 'Municipio', p.municipio, { list: 'dl-mun' }) + fld('zona', 'Zona o reparto', p.zona, { list: 'dl-zona' }) +
+        fld('direccion', 'Dirección o ubicación descriptiva', p.direccion, { tipo: 'textarea', filas: 2, ayuda: 'Se muestra en la ficha pública. No escribas datos privados del propietario.' }) +
+        fld('referencias_localizacion', 'Referencias de localización', p.referencias_localizacion, { tipo: 'textarea', filas: 2, ayuda: 'Ej.: cerca del parque, a 2 cuadras de la avenida…' }) +
+      '</div></details>' +
+      '<details class="form-sec" open><summary>3. Información económica</summary><div class="form-cuerpo">' +
+        fld('precio', 'Precio solicitado', p.precio, { tipo: 'number' }) +
+        '<div><label for="f-moneda">Moneda</label><select id="f-moneda">' + opts(CC.MONEDAS.reduce(function (o, m) { o[m] = m; return o; }, {}), p.moneda || 'USD', 'Sin moneda') + '</select><p class="ayuda">El precio se muestra tal cual, sin conversiones.</p></div>' +
+        chkf('negociable', 'Precio negociable', p.negociable) +
+        fld('condiciones_negociacion', 'Observaciones sobre la negociación', p.condiciones_negociacion, { tipo: 'textarea', filas: 2 }) +
+      '</div></details>' +
+      '<details class="form-sec"><summary>4. Características</summary><div class="form-cuerpo">' +
+        fld('habitaciones', 'Habitaciones', p.habitaciones, { tipo: 'number' }) + fld('banos', 'Baños', p.banos, { tipo: 'number' }) +
+        fld('superficie_construida', 'Superficie construida (m²)', p.superficie_construida, { tipo: 'number' }) + fld('superficie_terreno', 'Superficie del terreno (m²)', p.superficie_terreno, { tipo: 'number' }) +
+        fld('plantas', 'Plantas', p.plantas, { tipo: 'number' }) +
+        '<div class="chk-grupo">' + Object.keys(CC.CARACT_BOOL).map(function (k) { return chkf(k, CC.CARACT_BOOL[k], p[k]); }).join('') + '</div>' +
+        Object.keys(CC.CARACT_TEXTO).map(function (k) { return fld(k, CC.CARACT_TEXTO[k], p[k], { ph: k === 'agua' ? 'Ej.: acueducto + cisterna' : '' }); }).join('') +
+        fld('otras_caracteristicas', 'Otras características', (p.otras_caracteristicas || []).join('\n'), { tipo: 'textarea', filas: 3, ayuda: 'Una por línea.' }) +
+      '</div></details>' +
+      '<details class="form-sec"><summary>5. Descripción</summary><div class="form-cuerpo"><p class="ayuda ancho" style="margin:0">Todo lo que escribas en este apartado se muestra en la ficha pública.</p>' +
+        fld('descripcion', 'Descripción completa', p.descripcion, { tipo: 'textarea', filas: 7 }) +
+        fld('caracteristicas_principales', 'Características principales', p.caracteristicas_principales, { tipo: 'textarea', filas: 3 }) +
+        fld('ventajas_ubicacion', 'Ventajas de la ubicación', p.ventajas_ubicacion, { tipo: 'textarea', filas: 3 }) +
+        fld('condiciones_particulares', 'Condiciones particulares', p.condiciones_particulares, { tipo: 'textarea', filas: 3 }) +
+        fld('observaciones', 'Observaciones adicionales', p.observaciones, { tipo: 'textarea', filas: 3, ayuda: 'Visible para los compradores. No escribas aquí notas internas.' }) +
+      '</div></details>' +
+      '<details class="form-sec" open id="sec-fotos"><summary>6. Fotografías</summary><div class="form-cuerpo">' +
+        '<div class="subir"><label class="btn btn-sec" for="f-archivos">📷 Añadir fotos desde la galería</label><input id="f-archivos" type="file" accept="image/jpeg,image/png,image/webp" multiple>' +
+        '<p class="ayuda">Puedes elegir varias a la vez (JPG, PNG o WebP). Se reducen automáticamente antes de subirse. Usa ◀ ▶ para cambiar el orden y ★ para la principal.</p><p class="progreso" id="prog"></p></div>' +
+        '<div class="fotos-grid" id="fotos-grid"></div>' +
+        fld('enlaces_fotos', 'Enlaces a carpetas externas de fotografías (opcional)', (p.enlaces_fotos || []).join('\n'), { tipo: 'textarea', filas: 2, ayuda: 'Un enlace por línea (Google Drive, Dropbox…). Aparecen en la ficha como "Más fotografías".' }) +
+      '</div></details>' +
+      '<p class="error-txt" id="f-err" role="alert"></p>' +
+      '<div class="barra-guardar">' +
+        '<a class="btn btn-sec" href="#/propiedades">Cancelar</a>' +
+        '<button type="button" class="btn btn-sec" id="b-copiar-desc">Copiar descripción</button>' +
+        (id ? '<button type="button" class="btn btn-sec" id="b-copiar-enlace">Copiar enlace</button>' : '') +
+        '<button type="button" class="btn btn-sec" id="b-guardar">Guardar</button>' +
+        '<button type="button" class="btn btn-publicar" id="b-publicar">PUBLICAR</button></div></form>';
+
+    pintarFotos();
+    $('#f-archivos').addEventListener('change', onArchivos);
+    $('#fotos-grid').addEventListener('click', onFotoAcc);
+    $('#b-guardar').addEventListener('click', function () { guardar(false); });
+    $('#b-publicar').addEventListener('click', function () { guardar(true); });
+    $('#b-copiar-desc').addEventListener('click', function () { var d = $('#f-descripcion').value.trim(); copiarConAviso(d || $('#f-titulo').value, 'Descripción copiada.'); });
+    if (id) $('#b-copiar-enlace').addEventListener('click', function () { copiarConAviso(enlaceDe(FORM.ref), 'Enlace copiado: ' + enlaceDe(FORM.ref)); });
+    $('#f-prop').addEventListener('submit', function (ev) { ev.preventDefault(); });
+  }
+
+  function pintarFotos() {
+    var g = $('#fotos-grid'); if (!g) return;
+    g.innerHTML = FORM.fotos.map(function (f, i) {
+      return '<div class="foto-tile' + (f.principal ? ' es-principal' : '') + '" data-key="' + e(f.key) + '"><img src="' + e(f.url) + '" alt="Fotografía ' + (i + 1) + '">' +
+        (f.principal ? '<span class="etq etq-oro">Principal</span>' : '') +
+        '<div class="foto-acc"><button type="button" data-fa="izq" aria-label="Mover antes">◀</button><button type="button" data-fa="der" aria-label="Mover después">▶</button>' +
+        '<button type="button" data-fa="princ">★ Principal</button><button type="button" class="rojo" data-fa="del">Quitar</button></div></div>';
+    }).join('');
+  }
+  function onFotoAcc(ev) {
+    var b = ev.target.closest('[data-fa]'); if (!b) return;
+    var key = b.closest('.foto-tile').getAttribute('data-key'), i = FORM.fotos.findIndex(function (f) { return f.key === key; }), a = b.getAttribute('data-fa'), L = FORM.fotos;
+    if (a === 'izq' && i > 0) { var t = L[i]; L[i] = L[i - 1]; L[i - 1] = t; }
+    else if (a === 'der' && i < L.length - 1) { var t2 = L[i]; L[i] = L[i + 1]; L[i + 1] = t2; }
+    else if (a === 'princ') { L.forEach(function (f) { f.principal = false; }); L[i].principal = true; }
+    else if (a === 'del') {
+      var q = L.splice(i, 1)[0];
+      if (q.id) FORM.quitadas.push(q); else if (q.url && q.url.indexOf('blob:') === 0) URL.revokeObjectURL(q.url);
+      if (q.principal && L.length) L[0].principal = true;
+    }
+    pintarFotos();
+  }
+  async function onArchivos(ev) {
+    var files = Array.prototype.slice.call(ev.target.files || []); ev.target.value = '';
+    var ok = files.filter(function (f) { return /^image\/(jpeg|png|webp)$/.test(f.type); });
+    if (ok.length < files.length) toast((files.length - ok.length) + ' archivo(s) ignorados: solo se admiten JPG, PNG y WebP.', true);
+    for (var i = 0; i < ok.length; i++) {
+      $('#prog').textContent = 'Preparando foto ' + (i + 1) + ' de ' + ok.length + '…';
+      try {
+        var r = await prepararFoto(ok[i]);
+        FORM.fotos.push({ key: uid(), nueva: true, blobFull: r.full, blobThumb: r.thumb, url: URL.createObjectURL(r.thumb), principal: FORM.fotos.length === 0 });
+        pintarFotos();
+      } catch (err) { fallo(err); }
+    }
+    $('#prog').textContent = ok.length ? 'Listo. Pulsa Guardar o PUBLICAR para subirlas.' : '';
+  }
+
+  function V(id) { var el = $('#f-' + id); return el ? el.value : ''; }
+  function leerForm() {
+    var errs = [], o = {};
+    o.titulo = V('titulo').trim(); if (!o.titulo) errs.push('Escribe el título de la propiedad.');
+    o.tipo = V('tipo'); o.operacion = V('operacion'); o.estado = V('estado');
+    o.verificacion = V('verificacion') ? parseInt(V('verificacion'), 10) : null;
+    o.representante_id = V('representante_id') || null;
+    o.whatsapp_override = strOrNull(V('whatsapp_override'));
+    if (o.whatsapp_override && CC.normalizarWhatsApp(o.whatsapp_override).length < 8) errs.push('El número de WhatsApp adicional no parece válido.');
+    o.destacada = $('#f-destacada').checked;
+    ['provincia', 'municipio', 'zona', 'direccion', 'referencias_localizacion', 'condiciones_negociacion', 'agua', 'electricidad', 'climatizacion', 'mobiliario', 'seguridad', 'respaldo_energetico',
+      'descripcion', 'caracteristicas_principales', 'ventajas_ubicacion', 'condiciones_particulares', 'observaciones'].forEach(function (k) { o[k] = strOrNull(V(k)); });
+    ['precio', 'habitaciones', 'banos', 'superficie_construida', 'superficie_terreno', 'plantas'].forEach(function (k) {
+      var n = numOrNull(V(k));
+      if (n !== null && (isNaN(n) || n < 0)) { errs.push('Revisa el número del campo «' + k.replace(/_/g, ' ') + '».'); n = null; }
+      if (['habitaciones', 'banos', 'plantas'].indexOf(k) > -1 && n !== null) n = Math.round(n);
+      o[k] = n;
+    });
+    o.moneda = V('moneda') || null;
+    if (o.precio != null && !o.moneda) errs.push('Elige la moneda del precio.');
+    o.negociable = $('#f-negociable').checked;
+    Object.keys(CC.CARACT_BOOL).forEach(function (k) { o[k] = $('#f-' + k).checked; });
+    o.otras_caracteristicas = V('otras_caracteristicas').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    var enl = V('enlaces_fotos').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    o.enlaces_fotos = enl.map(CC.urlSegura).filter(Boolean);
+    if (o.enlaces_fotos.length < enl.length) errs.push('Algún enlace de fotografías no es válido (debe empezar por http:// o https://).');
+    return { fila: o, errs: errs };
+  }
+
+  async function guardar(publicar) {
+    if (FORM.ocupado) return;
+    var r = leerForm(), err = $('#f-err'); err.textContent = '';
+    if (publicar) r.fila.estado = 'publicado';
+    if (r.errs.length) { err.textContent = r.errs.join(' '); err.scrollIntoView({ block: 'center' }); return; }
+    if (publicar && !FORM.fotos.length && !window.confirm('Esta propiedad no tiene fotografías. ¿Publicarla de todos modos?')) return;
+    FORM.ocupado = true; $$('.barra-guardar .btn').forEach(function (b) { b.disabled = true; });
+    var prog = $('#prog');
+    try {
+      prog.textContent = 'Guardando datos…';
+      var res;
+      if (FORM.id) res = chk(await sb.from('propiedades').update(r.fila).eq('id', FORM.id).select().single());
+      else res = chk(await sb.from('propiedades').insert(r.fila).select().single());
+      var prop = res.data; FORM.id = prop.id; FORM.ref = prop.referencia;
+      await sincronizarFotos(prop.id, prog);
+      prog.textContent = '';
+      if (publicar || esPublica(prop)) mostrarExito(prop);
+      else { toast('Guardado: ' + prop.referencia + ' (' + CC.ESTADOS[prop.estado] + ').'); location.hash = '#/propiedades?estado=' + prop.estado; }
+    } catch (x) {
+      fallo(x); err.textContent = 'No se pudo completar el guardado: ' + x.message + (FORM.id ? ' Los datos ya guardados se conservan; puedes reintentar.' : '');
+    } finally {
+      FORM.ocupado = false; $$('.barra-guardar .btn').forEach(function (b) { b.disabled = false; });
+    }
+  }
+
+  async function sincronizarFotos(propId, prog) {
+    // 1) quitadas
+    for (var i = 0; i < FORM.quitadas.length; i++) {
+      var q = FORM.quitadas[i];
+      chk(await sb.from('fotos').delete().eq('id', q.id));
+      var rutas = [q.path, q.thumb_path].filter(Boolean);
+      if (rutas.length) { try { await sb.storage.from('fotos').remove(rutas); } catch (x) { console.warn(x); } }
+    }
+    FORM.quitadas = [];
+    // 2) nuevas
+    var nuevas = FORM.fotos.filter(function (f) { return f.nueva; });
+    for (var j = 0; j < nuevas.length; j++) {
+      var f = nuevas[j], base = propId + '/' + uid();
+      prog.textContent = 'Subiendo foto ' + (j + 1) + ' de ' + nuevas.length + '…';
+      chk(await sb.storage.from('fotos').upload(base + '.jpg', f.blobFull, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false }));
+      chk(await sb.storage.from('fotos').upload(base + '_t.jpg', f.blobThumb, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false }));
+      var ins = chk(await sb.from('fotos').insert({ propiedad_id: propId, path: base + '.jpg', thumb_path: base + '_t.jpg', orden: 9999, principal: false, alt: null }).select().single()).data;
+      if (f.url && f.url.indexOf('blob:') === 0) URL.revokeObjectURL(f.url);
+      f.id = ins.id; f.path = ins.path; f.thumb_path = ins.thumb_path; f.nueva = false; f.key = ins.id; f.url = CC.fotoUrl(ENV.supabaseUrl, ins.thumb_path);
+      delete f.blobFull; delete f.blobThumb;
+    }
+    // 3) orden y principal
+    if (FORM.fotos.length) {
+      prog.textContent = 'Ordenando fotografías…';
+      chk(await sb.from('fotos').update({ principal: false }).eq('propiedad_id', propId));
+      for (var k = 0; k < FORM.fotos.length; k++) {
+        chk(await sb.from('fotos').update({ orden: k, principal: !!FORM.fotos[k].principal }).eq('id', FORM.fotos[k].id));
+      }
+    }
+  }
+
+  function mostrarExito(prop) {
+    var url = enlaceDe(prop.referencia), publica = esPublica(prop);
+    var texto = prop.titulo + '\n' + CC.formatoPrecio(prop.precio, prop.moneda) + ' · ' + CC.ubicacionCorta(prop) + '\n' + url;
+    $('#vista').innerHTML = '<div class="exito"><h1>' + (publica ? '¡Propiedad publicada!' : 'Guardada') + '</h1>' +
+      '<p>' + e(prop.referencia) + ' · ' + e(prop.titulo) + '</p><div class="enlace" id="ex-enlace">' + e(url) + '</div>' +
+      '<p class="peq">Este enlace ya funciona. Envíalo a cualquier comprador: verá fotos, precio y el botón de WhatsApp.</p>' +
+      '<div class="btns"><button class="btn" id="x-copiar">Copiar enlace</button>' +
+      '<a class="btn btn-wa" id="x-wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(texto) + '">Enviar por WhatsApp</a>' +
+      '<button class="btn btn-sec" id="x-compartir" hidden>Compartir…</button>' +
+      '<a class="btn btn-sec" href="' + e(url) + '" target="_blank" rel="noopener">Abrir la ficha pública</a>' +
+      '<a class="btn btn-sec" href="#/editar/' + e(prop.id) + '">Seguir editando</a>' +
+      '<a class="btn btn-sec" href="#/nueva">Añadir otra propiedad</a></div></div>';
+    $('#x-copiar').addEventListener('click', function () { copiarConAviso(url, 'Enlace copiado.'); });
+    if (navigator.share) { var b = $('#x-compartir'); b.hidden = false; b.addEventListener('click', function () { navigator.share({ title: prop.titulo, text: texto, url: url }).catch(function () {}); }); }
+  }
+
+  // ---------------------------------------------------------------- ubicaciones
+  async function vistaUbicaciones() {
+    await cargarBase();
+    $('#vista').innerHTML = '<h1>Categorías y ubicaciones</h1>' +
+      '<div class="panel-bloque"><h2>Tipos de inmueble</h2><p class="peq">Categorías fijas del catálogo:</p><p>' + Object.keys(CC.TIPOS).map(function (k) { return '<span class="etq">' + e(CC.TIPOS[k]) + '</span> '; }).join('') + '</p></div>' +
+      '<div class="panel-bloque"><h2>Ubicaciones sugeridas</h2><p class="peq">Aparecen como sugerencias al escribir en el formulario de propiedades. También puedes escribir ubicaciones nuevas directamente en la propiedad.</p>' +
+      '<form class="f-linea" id="f-ubic"><div><label for="u-prov">Provincia</label><input id="u-prov" required></div><div><label for="u-mun">Municipio</label><input id="u-mun" required></div><div><label for="u-zona">Zona o reparto (opcional)</label><input id="u-zona"></div><div><button class="btn" type="submit" style="width:100%">Añadir</button></div></form>' +
+      '<table class="tabla"><thead><tr><th>Provincia</th><th>Municipio</th><th>Zona</th><th></th></tr></thead><tbody>' +
+      (G.ubic.map(function (u) { return '<tr><td>' + e(u.provincia) + '</td><td>' + e(u.municipio) + '</td><td>' + e(u.zona || '—') + '</td><td><button class="btn btn-peligro btn-peq" data-del="' + e(u.id) + '">Quitar</button></td></tr>'; }).join('') || '<tr><td colspan="4" class="peq">Aún no hay ubicaciones.</td></tr>') +
+      '</tbody></table></div>';
+    $('#f-ubic').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      try {
+        chk(await sb.from('ubicaciones').insert({ provincia: $('#u-prov').value.trim(), municipio: $('#u-mun').value.trim(), zona: strOrNull($('#u-zona').value) }));
+        toast('Ubicación añadida.'); ruta();
+      } catch (x) { fallo(x); }
+    });
+    $('#vista').onclick = async function (ev) {
+      var b = ev.target.closest('[data-del]'); if (!b) return;
+      try { chk(await sb.from('ubicaciones').delete().eq('id', b.getAttribute('data-del'))); ruta(); } catch (x) { fallo(x); }
+    };
+  }
+
+  // ---------------------------------------------------------------- WhatsApp
+  async function guardarConfig(parcial) {
+    var nuevo = Object.assign({}, G.cfg, parcial);
+    chk(await sb.from('config').upsert({ clave: 'general', valor: nuevo, updated_at: new Date().toISOString() }));
+    G.cfg = nuevo;
+  }
+  async function vistaWhatsApp() {
+    await cargarBase();
+    var ejemplo = { referencia: 'CC-0001', titulo: 'Casa de ejemplo', precio: 85000, moneda: 'USD', municipio: 'Playa', zona: 'Miramar' };
+    $('#vista').innerHTML = '<h1>Configuración de WhatsApp</h1>' +
+      '<div class="panel-bloque"><h2>Representantes</h2><p class="peq">Cada propiedad se asigna a un representante y su botón abre ese WhatsApp. Escribe el número con prefijo de país (+53).</p>' +
+      '<table class="tabla"><thead><tr><th>Nombre</th><th>WhatsApp</th><th>Activo</th><th></th></tr></thead><tbody id="t-reps">' +
+      G.reps.map(function (r) {
+        return '<tr data-id="' + e(r.id) + '"><td><input class="r-n" value="' + e(r.nombre) + '"></td><td><input class="r-w" type="tel" value="' + e(r.whatsapp) + '"></td><td><input class="r-a" type="checkbox"' + (r.activo ? ' checked' : '') + '></td>' +
+          '<td><button class="btn btn-sec btn-peq" data-g="1">Guardar</button> <button class="btn btn-peligro btn-peq" data-x="1">Quitar</button></td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<form class="f-linea" id="f-rep" style="margin-top:14px"><div><label for="n-n">Nuevo representante</label><input id="n-n" required placeholder="Nombre"></div><div><label for="n-w">WhatsApp</label><input id="n-w" type="tel" required placeholder="+53 5xxxxxxx"></div><div><button class="btn" type="submit" style="width:100%">Añadir</button></div></form></div>' +
+      '<div class="panel-bloque"><h2>WhatsApp general</h2><p class="peq">Número del botón general del catálogo. Si lo dejas vacío se usa el del primer representante activo.</p>' +
+      '<div class="f-linea"><div><label for="w-gen">Número general</label><input id="w-gen" type="tel" value="' + e(G.cfg.whatsapp_general || '') + '" placeholder="+53 5xxxxxxx"></div></div></div>' +
+      '<div class="panel-bloque"><h2>Mensaje preparado</h2><p class="peq">Variables: {referencia} {titulo} {precio} {ubicacion} {enlace}. Déjalo vacío para usar el mensaje estándar.</p>' +
+      '<textarea id="w-msg" rows="8" placeholder="' + e(CC.MENSAJE_POR_DEFECTO) + '">' + e(G.cfg.mensaje_whatsapp || '') + '</textarea>' +
+      '<p class="mini" style="margin-top:12px">Vista previa</p><pre class="pre" id="w-prev" style="white-space:pre-wrap;background:var(--negro-3);padding:12px;border-radius:8px;margin:0"></pre>' +
+      '<p style="margin-top:14px"><button class="btn" id="w-guardar">Guardar configuración de WhatsApp</button></p></div>';
+    function prev() { $('#w-prev').textContent = CC.mensajeWhatsApp(ejemplo, $('#w-msg').value, origen() + '/p/CC-0001'); }
+    $('#w-msg').addEventListener('input', prev); prev();
+    $('#w-guardar').addEventListener('click', async function () {
+      try { await guardarConfig({ whatsapp_general: $('#w-gen').value.trim(), mensaje_whatsapp: $('#w-msg').value }); toast('Configuración guardada.'); } catch (x) { fallo(x); }
+    });
+    $('#f-rep').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      try {
+        if (CC.normalizarWhatsApp($('#n-w').value).length < 8) throw new Error('El número de WhatsApp no parece válido.');
+        chk(await sb.from('representantes').insert({ nombre: $('#n-n').value.trim(), whatsapp: $('#n-w').value.trim(), orden: G.reps.length + 1 }));
+        toast('Representante añadido.'); ruta();
+      } catch (x) { fallo(x); }
+    });
+    $('#t-reps').addEventListener('click', async function (ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      var tr = b.closest('tr'), id = tr.getAttribute('data-id');
+      try {
+        if (b.getAttribute('data-g')) {
+          var w = $('.r-w', tr).value.trim();
+          if (CC.normalizarWhatsApp(w).length < 8) throw new Error('El número de WhatsApp no parece válido.');
+          chk(await sb.from('representantes').update({ nombre: $('.r-n', tr).value.trim(), whatsapp: w, activo: $('.r-a', tr).checked }).eq('id', id));
+          toast('Representante guardado.');
+        } else if (b.getAttribute('data-x')) {
+          if (!window.confirm('¿Quitar este representante? Las propiedades que lo tengan asignado quedarán sin representante y usarán el WhatsApp general.')) return;
+          chk(await sb.from('representantes').delete().eq('id', id)); toast('Representante eliminado.'); ruta();
+        }
+      } catch (x) { fallo(x); }
+    });
+  }
+
+  // ---------------------------------------------------------------- configuración del catálogo
+  async function vistaCatalogo() {
+    await cargarBase();
+    var c = G.cfg;
+    $('#vista').innerHTML = '<h1>Configuración del catálogo</h1><form class="panel-bloque" id="f-cfg">' +
+      '<div class="f-linea" style="grid-template-columns:1fr">' +
+      '<div><label for="c-nombre">Nombre de la agencia</label><input id="c-nombre" value="' + e(c.agencia_nombre) + '" required></div>' +
+      '<div><label for="c-eslogan">Eslogan</label><input id="c-eslogan" value="' + e(c.eslogan) + '"></div>' +
+      '<div><label for="c-pres">Presentación de la agencia (se muestra en el inicio)</label><textarea id="c-pres" rows="4">' + e(c.presentacion) + '</textarea></div>' +
+      '<div><label for="c-mail">Correo de contacto (opcional)</label><input id="c-mail" type="email" value="' + e(c.email || '') + '"></div></div>' +
+      '<button class="btn" type="submit">Guardar</button></form>' +
+      '<div class="panel-bloque"><h2>Tu dirección web</h2><p>Las propiedades se comparten con enlaces como:</p><p class="enlace-corto"><strong>' + e(origen()) + '/p/CC-0001</strong></p>' +
+      '<p class="peq">Para usar un dominio propio, mira «Dominio propio» en el README. Los enlaces se adaptan solos.</p></div>';
+    $('#f-cfg').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      try { await guardarConfig({ agencia_nombre: $('#c-nombre').value.trim(), eslogan: $('#c-eslogan').value.trim(), presentacion: $('#c-pres').value.trim(), email: $('#c-mail').value.trim() }); toast('Configuración guardada. Las fichas lo muestran en menos de un minuto.'); }
+      catch (x) { fallo(x); }
+    });
+  }
+
+  boot().catch(function (x) { console.error(x); app.innerHTML = '<div class="login"><h1>Error</h1><p>' + e(x.message) + '</p></div>'; });
+})();

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CasasCuba – Catálogo Inmobiliario | Propiedades verificadas. Gestión profesional.</title>
+<meta name="description" content="Catálogo inmobiliario de CasasCuba Real Estate: casas, apartamentos, terrenos y más en venta y alquiler en Cuba, con consulta directa por WhatsApp.">
+<meta name="theme-color" content="#0b0b0b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CasasCuba Real Estate">
+<meta property="og:title" content="CasasCuba – Catálogo Inmobiliario">
+<meta property="og:description" content="Propiedades verificadas. Gestión profesional.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" href="/img/icono-192.png">
+<link rel="apple-touch-icon" href="/img/icono-192.png">
+<link rel="stylesheet" href="/css/app.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"RealEstateAgent","name":"CasasCuba Real Estate","slogan":"Propiedades verificadas. Gestión profesional.","areaServed":{"@type":"Country","name":"Cuba"},"inLanguage":"es"}</script>
+</head>
+<body>
+<header class="cab">
+  <div class="contenedor cab-in">
+    <a class="marca" href="/" aria-label="CasasCuba Real Estate – inicio">
+      <img class="logo" src="/img/logo.png" alt="" width="106" height="52" onload="this.parentNode.classList.add('con-logo')" onerror="this.remove()">
+      <span class="marca-texto">CasasCuba <em>Real Estate</em></span>
+    </a>
+    <nav class="cab-nav" aria-label="Principal">
+      <a href="#catalogo">Propiedades</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="contenedor">
+      <p class="eslogan" id="eslogan">Propiedades verificadas. Gestión profesional.</p>
+      <h1>Encuentra tu próxima propiedad</h1>
+      <p class="pres" id="presentacion">CasasCuba Real Estate publica propiedades en venta y alquiler con información revisada y atención directa por WhatsApp.</p>
+      <form class="buscador" id="f-buscar" role="search">
+        <input type="search" id="q" placeholder="Busca por zona, municipio, referencia o título" aria-label="Buscar propiedades" autocomplete="off">
+        <button class="btn" type="submit">Buscar</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="contenedor" id="aviso-config" hidden></div>
+
+  <section class="seccion" id="sec-destacadas" hidden>
+    <div class="contenedor">
+      <h2>Propiedades destacadas</h2>
+      <div class="rejilla" id="rej-destacadas"></div>
+    </div>
+  </section>
+
+  <section class="seccion" id="sec-recientes" hidden>
+    <div class="contenedor">
+      <h2>Recién publicadas</h2>
+      <div class="rejilla" id="rej-recientes"></div>
+    </div>
+  </section>
+
+  <section class="seccion" id="catalogo">
+    <div class="contenedor">
+      <h2 id="tit-catalogo">Todas las propiedades</h2>
+      <div class="filtros-bar">
+        <button class="btn btn-sec" type="button" id="b-filtros" aria-expanded="false" aria-controls="filtros">Filtros</button>
+        <p class="resumen" id="resumen" aria-live="polite"></p>
+        <div>
+          <label for="f-orden" class="mini" style="display:inline;margin-right:6px">Ordenar</label>
+          <select id="f-orden" style="width:auto;min-height:42px">
+            <option value="recientes">Más recientes</option>
+            <option value="precio_asc">Precio ascendente</option>
+            <option value="precio_desc">Precio descendente</option>
+          </select>
+        </div>
+      </div>
+      <p class="peq" id="hint-orden" hidden>Para ordenar por precio elige antes una moneda en los filtros (no se convierten monedas).</p>
+
+      <form class="filtros" id="filtros" hidden>
+        <div><label for="f-provincia">Provincia</label><select id="f-provincia"><option value="">Todas</option></select></div>
+        <div><label for="f-municipio">Municipio</label><select id="f-municipio"><option value="">Todos</option></select></div>
+        <div><label for="f-zona">Zona o reparto</label><select id="f-zona"><option value="">Todas</option></select></div>
+        <div><label for="f-tipo">Tipo de inmueble</label><select id="f-tipo"><option value="">Todos</option></select></div>
+        <div><label for="f-operacion">Operación</label>
+          <select id="f-operacion"><option value="">Venta y alquiler</option><option value="venta">Venta</option><option value="alquiler">Alquiler</option></select></div>
+        <div><label for="f-moneda">Moneda</label><select id="f-moneda"><option value="">Cualquiera</option></select></div>
+        <div><label for="f-pmin">Precio mínimo</label><input id="f-pmin" type="number" min="0" inputmode="decimal" placeholder="0"></div>
+        <div><label for="f-pmax">Precio máximo</label><input id="f-pmax" type="number" min="0" inputmode="decimal" placeholder="Sin límite"></div>
+        <div><label for="f-hab">Habitaciones (mín.)</label>
+          <select id="f-hab"><option value="">Cualquiera</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        <div><label for="f-banos">Baños (mín.)</label>
+          <select id="f-banos"><option value="">Cualquiera</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+        <div class="chk-grupo" id="f-carac" role="group" aria-label="Características principales"></div>
+        <p class="peq" style="grid-column:1/-1;margin:0">El rango de precio se aplica solo a la moneda elegida. Los precios no se convierten.</p>
+        <div class="acciones">
+          <button class="btn" type="submit">Aplicar filtros</button>
+          <button class="btn btn-sec" type="button" id="b-limpiar">Limpiar</button>
+        </div>
+      </form>
+
+      <div class="rejilla" id="rejilla" aria-live="polite"></div>
+      <div class="vacio" id="vacio" hidden>
+        <p><strong>No hay propiedades que coincidan.</strong></p>
+        <p>Prueba con menos filtros o escríbenos por WhatsApp y te ayudamos a encontrar lo que buscas.</p>
+      </div>
+      <div class="mas"><button class="btn btn-sec" type="button" id="b-mas" hidden>Ver más propiedades</button></div>
+    </div>
+  </section>
+
+  <div class="contenedor">
+    <section class="contacto-sec" id="contacto">
+      <div>
+        <h2>¿Buscas algo específico?</h2>
+        <p class="peq" style="margin:0" id="contacto-txt">Escríbenos y te ayudamos a encontrar la propiedad adecuada.</p>
+        <p class="peq" id="contacto-mail" hidden></p>
+      </div>
+      <a class="btn btn-wa" id="wa-general" href="#" target="_blank" rel="noopener" hidden>Hablar por WhatsApp</a>
+    </section>
+  </div>
+</main>
+
+<footer class="pie"><div class="contenedor">
+  <p><strong id="pie-nombre">CasasCuba Real Estate</strong> · <span id="pie-eslogan">Propiedades verificadas. Gestión profesional.</span></p>
+</div></footer>
+
+<a class="btn btn-wa wa-flot" id="wa-flot" href="#" target="_blank" rel="noopener" hidden aria-label="Contactar por WhatsApp">
+  <svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.4A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.4 1.3-1.95 1.35-.5.05-1.1.07-1.8-.12a14 14 0 0 1-4.8-2.65 9 9 0 0 1-2-2.5c-.5-1-.5-1.9.1-2.55.2-.25.45-.3.6-.3h.45c.15 0 .35-.05.55.4l.75 1.8c.05.15.1.3 0 .5l-.3.45c-.15.15-.3.3-.1.6.2.3.85 1.4 1.85 2.25 1.25 1.1 2.3 1.45 2.65 1.6.3.15.5.1.65-.1l.85-1c.2-.25.4-.2.65-.1l1.65.8c.25.1.4.2.5.3.05.15.05.65-.2 1.3Z"/></svg>
+  WhatsApp
+</a>
+
+<script src="/config.js"></script>
+<script src="/js/shared.js"></script>
+<script src="/js/catalogo.js"></script>
+</body>
+</html>

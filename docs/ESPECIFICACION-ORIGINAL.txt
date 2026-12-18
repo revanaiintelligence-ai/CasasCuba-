@@ -1,0 +1,255 @@
+Antes de continuar desarrollando nuevas funcionalidades, quiero asegurar el trabajo realizado.
+
+CONTINUIDAD, RESPALDO Y DESARROLLO MODULAR — CASASCUBA
+
+Antes de continuar incorporando funcionalidades, quiero asegurar el proyecto y organizar su desarrollo para poder trabajar en diferentes secciones independientemente, incluso utilizando nuevas conversaciones.
+
+FASE 1. RESPALDO
+
+1. Guarda todos los cambios actuales de "/home/claude/casascuba/".
+2. Comprueba que no existan modificaciones pendientes sin guardar.
+3. Revisa que estén incluidos todos los archivos necesarios.
+4. Actualiza README, documentación técnica y guía administrativa.
+5. Comprueba que no existan credenciales ni secretos.
+6. Sube el proyecto completo al repositorio "revanaiintelligence-ai/CasasCuba".
+7. Verifica el commit y los archivos subidos.
+8. Genera un ZIP completo como respaldo independiente.
+
+FASE 2. ORGANIZACIÓN MODULAR
+
+Organiza el proyecto para que sus secciones puedan desarrollarse, probarse y mantenerse de forma independiente, sin duplicar código ni romper funcionalidades existentes.
+
+Identifica y documenta estos módulos:
+
+- Catálogo público.
+- Fichas individuales de propiedades.
+- Panel administrativo.
+- Captación inmobiliaria.
+- Gestión de agentes.
+- Solicitudes de compradores y propietarios.
+- Alertas y búsquedas.
+- Inteligencia de mercado.
+- SEO y GEO.
+- Seguridad y administración de usuarios.
+
+Cada módulo debe tener documentadas sus funciones, archivos relacionados, dependencias, tablas Supabase, permisos y pruebas.
+
+FASE 3. CONTINUIDAD ENTRE CONVERSACIONES
+
+Crea los siguientes documentos:
+
+- PROJECT_STATUS.md
+- ARCHITECTURE.md
+- MODULES.md
+- NEXT_STEPS.md
+- CHANGELOG.md
+
+Cada documento debe mantenerse actualizado.
+
+Quiero poder abrir una conversación nueva, indicar qué módulo deseo desarrollar y continuar sin tener que reconstruir todo el historial.
+
+Prepara un procedimiento de inicio de sesión de trabajo:
+
+1. Leer el estado del proyecto.
+2. Leer la arquitectura.
+3. Identificar el módulo solicitado.
+4. Revisar sus dependencias.
+5. Trabajar únicamente en ese módulo y sus integraciones necesarias.
+6. Ejecutar pruebas.
+7. Actualizar documentación y estado.
+8. Guardar y subir los cambios a GitHub cuando se autorice.
+
+FASE 4. PROTECCIÓN DE INTEGRACIONES
+
+No rompas las conexiones actuales con Supabase, Netlify o GitHub.
+
+No cambies identificadores, tablas, políticas RLS ni estructuras existentes sin comprobar las dependencias y justificar los cambios.
+
+No marques como terminada una integración que solamente esté documentada o simulada.
+
+RESULTADO FINAL
+
+Quiero recibir:
+
+- Proyecto respaldado en GitHub.
+- ZIP completo.
+- Inventario de archivos.
+- Mapa de módulos.
+- Estado de cada módulo.
+- Instrucciones para abrir una nueva conversación y continuar trabajando en cualquier sección.
+
+No reconstruyas la aplicación. Conserva el trabajo realizado y organiza su continuidad.
+
+
+
+CONTINUIDAD, RESPALDO Y DESARROLLO MODULAR — CASASCUBA
+
+Antes de continuar incorporando funcionalidades, quiero asegurar el proyecto y organizar su desarrollo para poder trabajar en diferentes secciones independientemente, incluso utilizando nuevas conversaciones.
+
+FASE 1. RESPALDO
+
+1. Guarda todos los cambios actuales de "/home/claude/casascuba/".
+2. Comprueba que no existan modificaciones pendientes sin guardar.
+3. Revisa que estén incluidos todos los archivos necesarios.
+4. Actualiza README, documentación técnica y guía administrativa.
+5. Comprueba que no existan credenciales ni secretos.
+6. Sube el proyecto completo al repositorio "revanaiintelligence-ai/CasasCuba".
+7. Verifica el commit y los archivos subidos.
+8. Genera un ZIP completo como respaldo independiente.
+
+FASE 2. ORGANIZACIÓN MODULAR
+
+Organiza el proyecto para que sus secciones puedan desarrollarse, probarse y mantenerse de forma independiente, sin duplicar código ni romper funcionalidades existentes.
+
+Identifica y documenta estos módulos:
+
+- Catálogo público.
+- Fichas individuales de propiedades.
+- Panel administrativo.
+- Captación inmobiliaria.
+- Gestión de agentes.
+- Solicitudes de compradores y propietarios.
+- Alertas y búsquedas.
+- Inteligencia de mercado.
+- SEO y GEO.
+- Seguridad y administración de usuarios.
+
+Cada módulo debe tener documentadas sus funciones, archivos relacionados, dependencias, tablas Supabase, permisos y pruebas.
+
+FASE 3. CONTINUIDAD ENTRE CONVERSACIONES
+
+Crea los siguientes documentos:
+
+- PROJECT_STATUS.md
+- ARCHITECTURE.md
+- MODULES.md
+- NEXT_STEPS.md
+- CHANGELOG.md
+
+Cada documento debe mantenerse actualizado.
+
+Quiero poder abrir una conversación nueva, indicar qué módulo deseo desarrollar y continuar sin tener que reconstruir todo el historial.
+
+Prepara un procedimiento de inicio de sesión de trabajo:
+
+1. Leer el estado del proyecto.
+2. Leer la arquitectura.
+3. Identificar el módulo solicitado.
+4. Revisar sus dependencias.
+5. Trabajar únicamente en ese módulo y sus integraciones necesarias.
+6. Ejecutar pruebas.
+7. Actualizar documentación y estado.
+8. Guardar y subir los cambios a GitHub cuando se autorice.
+
+FASE 4. PROTECCIÓN DE INTEGRACIONES
+
+No rompas las conexiones actuales con Supabase, Netlify o GitHub.
+
+No cambies identificadores, tablas, políticas RLS ni estructuras existentes sin comprobar las dependencias y justificar los cambios.
+
+No marques como terminada una integración que solamente esté documentada o simulada.
+
+RESULTADO FINAL
+
+Quiero recibir:
+
+- Proyecto respaldado en GitHub.
+- ZIP completo.
+- Inventario de archivos.
+- Mapa de módulos
+
+
+CONTINUACIÓN DEL PROYECTO CASASCUBA — FASE 2
+
+Ya estás trabajando en la ampliación de CasasCuba tomando como referencia las funcionalidades de Cuba Hábitat.
+
+Continúa desde el último punto exacto en el que quedó interrumpido el trabajo. No reconstruyas la aplicación ni elimines funcionalidades existentes.
+
+OBJETIVO:
+
+Completar la ampliación funcional del catálogo y su sistema de gestión, manteniendo la identidad visual de CasasCuba y su arquitectura actual.
+
+1. TERMINAR LA MIGRACIÓN DE SUPABASE
+
+Continúa el desarrollo de "supabase/schema.sql" desde la sección FASE 2.
+
+Revisa especialmente la tabla "solicitudes":
+
+- Publicar propiedad.
+- Comprar.
+- Solicitar valoración.
+- Alertas de propiedades.
+- Contacto general.
+
+Verifica las políticas RLS y los permisos SQL por columnas.
+
+Los visitantes anónimos solamente deben poder crear solicitudes con los campos públicos autorizados. No deben poder leer solicitudes, modificar solicitudes existentes ni establecer sus propios estados internos o notas administrativas.
+
+Los administradores autorizados deben poder consultar y gestionar las solicitudes desde el panel privado.
+
+Comprueba que las migraciones sean compatibles con la estructura existente y que no eliminen datos anteriores.
+
+2. INTEGRACIÓN FUNCIONAL
+
+Las nuevas solicitudes deben quedar conectadas con el panel administrativo.
+
+Debe existir una sección para:
+
+- Consultar nuevas solicitudes.
+- Identificar su tipo.
+- Consultar datos de contacto.
+- Ver fecha de recepción.
+- Marcar como atendida o descartada.
+- Añadir notas internas.
+- Consultar el historial cuando corresponda.
+
+3. REFERENCIA FUNCIONAL DE CUBA HÁBITAT
+
+Utiliza Cuba Hábitat como referencia para estudiar funcionalidades y flujos de trabajo inmobiliario.
+
+No copies su marca, logotipo, textos, fotografías ni código. La aplicación debe seguir siendo CasasCuba.
+
+Prioriza funcionalidades útiles para:
+
+- Captación de propiedades.
+- Solicitudes de compradores.
+- Búsqueda y filtros.
+- Alertas de oportunidades.
+- Valoración de inmuebles.
+- Gestión de contactos.
+- Organización de la cartera inmobiliaria.
+
+No incorpores funcionalidades solamente por imitar otro portal. Evalúa su utilidad para CasasCuba.
+
+4. SEGURIDAD Y PRIVACIDAD
+
+Comprueba:
+
+- Separación entre información pública y privada.
+- Protección de datos personales.
+- Políticas RLS.
+- Permisos de administradores.
+- Validación de datos recibidos.
+- Protección contra spam y envíos automatizados.
+- Ausencia de credenciales privadas en el frontend.
+
+5. PRUEBAS
+
+Ejecuta las pruebas correspondientes y documenta cuáles son reales y cuáles simuladas.
+
+No afirmes que Supabase está funcionando en producción si todavía no se ha conectado y probado la base de datos real.
+
+6. DOCUMENTACIÓN Y CONTINUIDAD
+
+Actualiza README y GUIA-ADMINISTRADOR.md con las nuevas funcionalidades.
+
+Al terminar, entrega:
+
+- Archivos modificados.
+- Cambios en la base de datos.
+- Nuevas funcionalidades.
+- Pruebas ejecutadas y resultados.
+- Funcionalidades pendientes.
+- Instrucciones exactas para continuar.
+
+IMPORTANTE: Si no puedes terminar todo en una sesión, deja el trabajo en un estado recuperable y documenta el punto exacto de continuación. No elimines ni sustituyas código funcional para acelerar la entrega.
