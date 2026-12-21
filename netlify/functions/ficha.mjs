@@ -2,7 +2,7 @@
 // Genera el HTML en el servidor para que WhatsApp, Facebook, Google y los sistemas de IA
 // lean título, foto, precio y datos estructurados sin ejecutar JavaScript.
 import CC from '../../public/js/shared.js';
-import { entorno, origenDe, obtenerConfig, obtenerPropiedad } from '../../lib/data.mjs';
+import { entorno, origenDe, obtenerConfig, obtenerPropiedad, alquileresDelMunicipio } from '../../lib/data.mjs';
 import { renderFicha, renderNoEncontrada } from '../../lib/ficha.mjs';
 
 const HTML = { 'content-type': 'text/html; charset=utf-8' };
@@ -39,7 +39,14 @@ export default async (req, context) => {
 
   const url = new URL(req.url);
   const print = url.searchParams.get('imprimir') === '1';
-  const html = renderFicha({ p, cfg, origin, supabaseUrl: env.supabaseUrl, print });
+  // Si falla, la ficha se muestra igual, sin la lista de alquileres.
+  let alquileres = [];
+  try {
+    alquileres = await alquileresDelMunicipio(env, p.municipio, p.referencia);
+  } catch (err) {
+    console.error('alquileres:', err.message);
+  }
+  const html = renderFicha({ p, cfg, origin, supabaseUrl: env.supabaseUrl, print, alquileres });
 
   return new Response(html, {
     status: 200,
