@@ -189,3 +189,17 @@ body.lb-abierto { overflow: hidden; }
   a { color: #111; }
   .bloque { break-inside: avoid; }
 }
+
+/* Navegación: barra inferior en móvil y páginas de sección */
+.pagina { padding: 32px 0 96px; min-height: 60vh; }
+.pagina h1 { margin: 0 0 16px; font-size: 1.8rem; font-weight: 500; }
+.pagina p { line-height: 1.6; }
+.acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.barra-inferior { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: space-around; background: rgba(11,11,11,.96); border-top: 1px solid var(--linea); padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); }
+.barra-inferior a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--gris); font-size: .75rem; min-height: 48px; justify-content: center; }
+.barra-inferior a[aria-current="page"] { color: var(--oro); }
+.barra-inferior svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 900px) { .barra-inferior { display: none; } }
+@media (max-width: 899px) { .cab-nav { display: none; } }
+
+@media (max-width: 899px) { body { padding-bottom: 72px; } }
