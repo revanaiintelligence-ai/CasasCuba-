@@ -1,6 +1,6 @@
 // Service worker de CasasCuba: guarda la interfaz para abrirla con poca o nula conexión.
 // Los datos de propiedades vienen de Supabase (otro origen) y NO se guardan aquí.
-const VERSION = 'casascuba-v2';
+const VERSION = 'casascuba-v3';
 const SHELL = ['/', '/css/app.css', '/js/shared.js', '/js/catalogo.js', '/js/pwa.js', '/img/icono-192.png', '/img/logo.png'];
 
 self.addEventListener('install', (e) => {
