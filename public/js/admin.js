@@ -211,7 +211,8 @@
       '<div class="conexiones-lista">' +
       '<a class="btn" href="https://github.com/revanaiintelligence-ai/CasasCuba-/settings" target="_blank" rel="noopener">Configuración de GitHub</a>' +
       '<a class="btn" href="https://supabase.com/dashboard/project/vbteampqboecmibwcuvo/settings/general" target="_blank" rel="noopener">Configuración de Supabase</a>' +
-      '<a class="btn" href="https://dash.cloudflare.com/c4e5c1719d34e6d1c975472ed98c0aa8/workers/services/view/casascuba/production/settings" target="_blank" rel="noopener">Configuración de Cloudflare</a>' +
+      '<a class="btn btn-sec" href="https://claude.ai/code/session_01HisZRh2SfU3UJQ6MTkHeZE" target="_blank" rel="noopener">Abrir Claude para actualizar la aplicación</a>' +
+      <a class="btn" href="https://dash.cloudflare.com/c4e5c1719d34e6d1c975472ed98c0aa8/workers/services/view/casascuba/production/settings" target="_blank" rel="noopener">Configuración de Cloudflare</a>' +
       '</div>' +
       '<p class="ayuda">Para comprobar la conexión de este panel con la base de datos:</p>' +
       '<p><button type="button" class="btn btn-sec" id="b-probar-sb">Comprobar Supabase</button></p>' +
