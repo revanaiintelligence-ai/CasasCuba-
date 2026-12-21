@@ -255,3 +255,10 @@ body.lb-abierto { overflow: hidden; }
 .articulo th { background: var(--negro-2); color: var(--oro); font-weight: 600; }
 .articulo .lang-tag { font-size: .78rem; text-transform: uppercase; letter-spacing: .09em; color: var(--gris); }
 .lista-blog li a { color: var(--blanco); }
+
+/* Menú superior: ocho secciones en una o dos líneas sin mezclarse con el logotipo */
+.cab-in { flex-wrap: wrap; gap: 8px 16px; padding-top: 10px; padding-bottom: 10px; }
+.cab-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 14px; flex: 1 1 auto; min-width: 0; }
+.cab-nav a { margin-left: 0; font-size: .9rem; white-space: nowrap; }
+@media (max-width: 1180px) { .cab-nav a { font-size: .84rem; } }
+@media (max-width: 899px) { .cab-nav { display: none; } .cab-in { justify-content: space-between; } }
