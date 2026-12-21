@@ -552,3 +552,4 @@ ul.accesos-ajustes a:hover { border-color: var(--oro-p); text-decoration: none; 
 ul.accesos-ajustes .candado { color: var(--oro-t); flex: 0 0 16px; }
 .conexiones-lista { display: grid; gap: 8px; margin: 8px 0 16px; }
 .conexiones-lista .btn { text-align: center; }
+.sol-peligro { color: #b5524c; border-color: #b5524c; }

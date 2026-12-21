@@ -100,6 +100,7 @@
       '<div class="sol-acc">' + acciones + '</div>' +
       '<label class="sol-notas">Notas internas (solo administración)<textarea id="notas" maxlength="2000" rows="4">' + e(s.notas || '') + '</textarea></label>' +
       '<button type="button" class="btn btn-sec" id="guardar-notas">Guardar notas</button>' +
+      '<p><button type="button" class="btn btn-sec sol-peligro" id="eliminar">Eliminar solicitud</button></p>' +
       '<p class="sol-aviso" id="sol-aviso" role="status"></p></section>';
     document.getElementById('volver').addEventListener('click', function (ev) { ev.preventDefault(); listar(); });
     var aviso = document.getElementById('sol-aviso');
@@ -110,6 +111,17 @@
         if (u.error) { aviso.textContent = 'No se pudo cambiar: ' + u.error.message; return; }
         aviso.textContent = 'Estado actualizado: ' + (ESTADOS[nuevo] || nuevo) + '.';
       });
+    });
+    document.getElementById('eliminar').addEventListener('click', async function () {
+      if (!window.confirm('¿Eliminar esta solicitud y sus fotos? No se puede deshacer.')) return;
+      aviso.textContent = 'Eliminando…';
+      if (fotos.length) {
+        var b = await sb.storage.from('solicitudes-fotos').remove(fotos);
+        if (b.error) { aviso.textContent = 'No se pudieron borrar las fotos: ' + b.error.message; return; }
+      }
+      var u = await sb.from('solicitudes').delete().eq('id', s.id);
+      if (u.error) { aviso.textContent = 'No se pudo eliminar: ' + u.error.message; return; }
+      listar();
     });
     document.getElementById('guardar-notas').addEventListener('click', async function () {
       var u = await sb.from('solicitudes').update({ notas: document.getElementById('notas').value.trim() || null }).eq('id', s.id);
