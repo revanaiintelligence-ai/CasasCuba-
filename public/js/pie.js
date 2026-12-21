@@ -18,6 +18,23 @@
       bc.textContent = 'Enlace copiado'; setTimeout(function () { bc.textContent = 'Compartir aplicación'; }, 2000);
     });
   });
+  // Valoraciones ya aprobadas por el equipo (la vista pública no muestra datos de contacto).
+  var lista = document.createElement('div');
+  lista.id = 'valoraciones-lista'; lista.className = 'valoraciones';
+  var formV = document.getElementById('form-valorar');
+  if (formV && window.CC_ENV && CC_ENV.supabaseUrl) {
+    formV.parentNode.insertBefore(lista, formV);
+    fetch(CC_ENV.supabaseUrl.replace(/\/+$/, '') + '/rest/v1/valoraciones_publicas?select=nombre,estrellas,comentario,created_at&order=created_at.desc&limit=5',
+      { headers: { apikey: CC_ENV.anonKey, Authorization: 'Bearer ' + CC_ENV.anonKey } })
+      .then(function (r) { return r.json(); })
+      .then(function (filas) {
+        if (!Array.isArray(filas) || !filas.length) return;
+        lista.innerHTML = '<h3>Lo que dicen</h3>' + filas.map(function (f) {
+          return '<blockquote class="valoracion"><p class="estrellas-muestra">' + '★'.repeat(f.estrellas || 0) + '☆'.repeat(Math.max(0, 5 - (f.estrellas || 0))) + '</p>' +
+            (f.comentario ? '<p>' + CC.escapeHtml(f.comentario) + '</p>' : '') + '<cite>' + CC.escapeHtml(f.nombre || 'Cliente') + '</cite></blockquote>';
+        }).join('');
+      }).catch(function () {});
+  }
   var form = document.getElementById('form-valorar');
   if (form) {
     var oculto = form.querySelector('[data-dato="estrellas"]');

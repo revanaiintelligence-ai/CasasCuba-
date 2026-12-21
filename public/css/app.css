@@ -517,3 +517,30 @@ body, body.inicio-app { padding-bottom: calc(64px + env(safe-area-inset-bottom))
 .crit { background: var(--superficie); border: 1px solid var(--linea); border-left: 3px solid var(--oro-p); border-radius: 12px; padding: 14px 16px; }
 .crit h3 { margin: 0 0 6px; font-size: 1rem; color: var(--oro-t); }
 .crit p { font-size: .95rem; margin: 0 0 8px; }
+/* bandeja de solicitudes (panel) */
+.sol-cab { display: flex; align-items: baseline; gap: 16px; padding: 12px 16px; flex-wrap: wrap; }
+.sol-cab h1 { font-size: 1.4rem; margin: 0; }
+.sol-filtros { display: flex; gap: 12px; flex-wrap: wrap; padding: 0 16px 12px; }
+.sol-filtros label { display: grid; gap: 4px; font-size: .9rem; }
+.sol-filtros select { min-height: 44px; border-radius: 10px; padding: 0 10px; background: var(--superficie); color: var(--blanco); border: 1px solid var(--linea); }
+.sol-lista { list-style: none; margin: 0; padding: 0 16px 24px; display: grid; gap: 10px; }
+.sol-abrir { width: 100%; text-align: left; display: grid; gap: 4px; padding: 14px; border-radius: 12px; background: var(--superficie); color: var(--blanco); border: 1px solid var(--linea); cursor: pointer; font: inherit; }
+.sol-tipo { color: var(--oro-t); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+.sol-res, .sol-fecha { color: var(--gris); font-size: .9rem; }
+.sol-det { padding: 0 16px 32px; display: grid; gap: 12px; }
+.sol-fotos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.sol-fotos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+.sol-tabla { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.sol-tabla th, .sol-tabla td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+.sol-tabla th { color: var(--gris); font-weight: 600; width: 36%; }
+.sol-acc { display: flex; flex-wrap: wrap; gap: 8px; }
+.sol-acc .btn { min-height: 44px; }
+.sol-notas { display: grid; gap: 6px; }
+.sol-notas textarea { width: 100%; border-radius: 10px; padding: 10px; background: var(--superficie); color: var(--blanco); border: 1px solid var(--linea); font: inherit; }
+.sol-aviso { color: var(--oro-t); }
+.sol-error { color: #b5524c; padding: 16px; }
+.valoraciones { margin: 16px 0; display: grid; gap: 10px; }
+.valoracion { margin: 0; padding: 12px 14px; border-left: 3px solid var(--oro-p); background: var(--superficie); border-radius: 10px; }
+.valoracion p { margin: 4px 0; }
+.estrellas-muestra { color: var(--oro-t); letter-spacing: 2px; }
+.valoracion cite { color: var(--gris); font-size: .9rem; font-style: normal; }
