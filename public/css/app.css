@@ -500,3 +500,6 @@ body:not(:has(.hero-app)) .pagina > h1:first-child { font-weight: 800; }
 body, body.inicio-app { padding-bottom: calc(64px + env(safe-area-inset-bottom)) !important; }
 /* sin efecto de desplazamiento dentro de la barra */
 .barra-inferior { overscroll-behavior: contain; }
+.accesos-ajustes { display: grid; gap: 8px; margin: 4px 0 18px; }
+.accesos-ajustes a { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--linea); background: var(--superficie); color: var(--blanco); font-weight: 600; }
+.accesos-ajustes a:hover { text-decoration: none; border-color: var(--oro-p); }
