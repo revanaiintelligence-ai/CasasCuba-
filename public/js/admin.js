@@ -204,14 +204,17 @@
     }).join('') || '<p class="peq">Todavía no hay propiedades.</p>';
   }
 
-  // Enlaces a los servicios y comprobación real de la base de datos (no simula una conexión).
+  // Enlaces directos a la configuración de cada servicio (tareas manuales) y comprobación real de la base de datos.
   function bloqueConexiones() {
     return '<div class="panel-bloque" id="conexiones"><h2>Conexiones</h2>' +
-      '<p class="ayuda">Enlaces a los servicios del proyecto y comprobación en vivo de la base de datos.</p>' +
-      '<p><a class="btn" href="https://claude.ai/customize/connectors/integration-github" target="_blank" rel="noopener">Conectar GitHub</a> ' +
-      '<a class="btn" href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Conectar Supabase</a> ' +
-      '<button type="button" class="btn" id="b-probar-sb">Comprobar Supabase</button></p>' +
-      '<p class="ayuda">Los botones «Conectar» abren los conectores de Claude. «Comprobar Supabase» prueba la conexión real de este panel.</p>' +
+      '<p class="ayuda">Cada botón abre la configuración del servicio donde se hacen las tareas manuales (claves, visibilidad, despliegues y accesos).</p>' +
+      '<div class="conexiones-lista">' +
+      '<a class="btn" href="https://github.com/revanaiintelligence-ai/CasasCuba-/settings" target="_blank" rel="noopener">Configuración de GitHub</a>' +
+      '<a class="btn" href="https://supabase.com/dashboard/project/vbteampqboecmibwcuvo/settings/general" target="_blank" rel="noopener">Configuración de Supabase</a>' +
+      '<a class="btn" href="https://dash.cloudflare.com/c4e5c1719d34e6d1c975472ed98c0aa8/workers/services/view/casascuba/production/settings" target="_blank" rel="noopener">Configuración de Cloudflare</a>' +
+      '</div>' +
+      '<p class="ayuda">Para comprobar la conexión de este panel con la base de datos:</p>' +
+      '<p><button type="button" class="btn btn-sec" id="b-probar-sb">Comprobar Supabase</button></p>' +
       '<p id="estado-sb" class="ayuda" aria-live="polite"></p></div>';
   }
 
