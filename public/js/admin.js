@@ -136,7 +136,9 @@
     ['#/propiedades?estado=vendido', 'Propiedades vendidas'], ['#/propiedades?estado=alquilado', 'Propiedades alquiladas'],
     ['#/propiedades?estado=retirado', 'Propiedades retiradas'], ['-'],
     ['#/ubicaciones', 'Categorías y ubicaciones'], ['#/whatsapp', 'Configuración de WhatsApp'],
-    ['#/catalogo', 'Configuración del catálogo'], ['#/estadisticas', 'Estadísticas']
+    ['#/catalogo', 'Configuración del catálogo'], ['#/estadisticas', 'Estadísticas'], ['-'],
+    ['/admin/solicitudes/?tipo=publicar', 'Solicitudes de vendedores'], ['/admin/solicitudes/?tipo=comprar', 'Solicitudes de compradores'],
+    ['/admin/solicitudes/?tipo=valoracion', 'Comentarios y valoraciones'], ['/admin/solicitudes/', 'Todas las solicitudes']
   ];
 
   function pintarMarco() {

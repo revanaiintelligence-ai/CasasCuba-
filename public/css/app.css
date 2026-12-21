@@ -544,3 +544,9 @@ body, body.inicio-app { padding-bottom: calc(64px + env(safe-area-inset-bottom))
 .valoracion p { margin: 4px 0; }
 .estrellas-muestra { color: var(--oro-t); letter-spacing: 2px; }
 .valoracion cite { color: var(--gris); font-size: .9rem; font-style: normal; }
+/* accesos en ajustes: una opción por fila */
+ul.accesos-ajustes { list-style: none; margin: 4px 0 18px; padding: 0; display: grid; gap: 8px; }
+ul.accesos-ajustes li { margin: 0; padding: 0; }
+ul.accesos-ajustes a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--linea); background: var(--superficie); color: var(--blanco); font-weight: 600; text-transform: none; text-decoration: none; }
+ul.accesos-ajustes a:hover { border-color: var(--oro-p); text-decoration: none; }
+ul.accesos-ajustes .candado { color: var(--oro-t); flex: 0 0 16px; }

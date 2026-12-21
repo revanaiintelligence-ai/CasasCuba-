@@ -7,7 +7,8 @@
   var sb = null;
   var TIPOS = { publicar: 'Quiere vender', comprar: 'Quiere comprar', valoracion: 'Valoración', alerta: 'Alerta de precio', contacto: 'Contacto' };
   var ESTADOS = { nueva: 'Nueva', atendida: 'Atendida', descartada: 'Descartada', publicada: 'Publicada' };
-  var filtro = { tipo: '', estado: 'nueva' };
+  var filtro = { tipo: new URLSearchParams(location.search).get('tipo') || '', estado: 'nueva' };
+  if (!TIPOS[filtro.tipo]) filtro.tipo = '';
 
   function e(s) { return CC.escapeHtml(s == null ? '' : String(s)); }
   function soloDigitos(s) { return String(s || '').replace(/\D/g, ''); }
