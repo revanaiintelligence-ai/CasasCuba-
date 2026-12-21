@@ -39,7 +39,8 @@
     if (p.habitaciones != null) datos.push(p.habitaciones + ' hab.');
     if (p.banos != null) datos.push(p.banos + ' baños');
     if (p.superficie_construida != null) datos.push(CC.formatoNumero(p.superficie_construida) + ' m²');
-    return '<a class="tarjeta-prop" href="/p/' + encodeURIComponent(p.referencia) + '">' +
+    var fav = window.CC_FAV ? window.CC_FAV.botonHtml(p.referencia) : '';
+    return '<div class="tarjeta-wrap"><a class="tarjeta-prop" href="/p/' + encodeURIComponent(p.referencia) + '">' +
       '<div class="tp-foto">' + img + '<div class="tp-etq">' + etq + '</div></div>' +
       '<div class="tp-cuerpo">' +
         '<span class="tp-ref">' + e(p.referencia) + ' · ' + e(CC.TIPOS[p.tipo] || '') + '</span>' +
@@ -47,7 +48,7 @@
         '<h3 class="tp-titulo">' + e(p.titulo) + '</h3>' +
         '<p class="tp-ubic">' + e(CC.ubicacionCorta(p)) + '</p>' +
         '<div class="tp-datos">' + datos.map(function (d) { return '<span>' + e(d) + '</span>'; }).join('') + '</div>' +
-      '</div></a>';
+      '</div></a>' + fav + '</div>';
   }
 
   // ---------- Filtros ----------
