@@ -464,3 +464,39 @@ body:not(:has(.hero-app)) .pagina > h1:first-child { font-weight: 800; }
 .hero-marca { font-size: 2.2rem; font-weight: 800; letter-spacing: .04em; }
 .hero-sub { color: #e9e3d4; font-size: .9rem; }
 @media (max-width: 420px) { .marca-texto em { display: none; } .marca-texto { font-size: .95rem; } }
+
+/* ===== Barra inferior tipo aplicación (regla final, gana sobre las anteriores) ===== */
+.barra-inferior,
+.barra-inferior[hidden] {
+  display: flex !important;
+  position: fixed !important;
+  left: 0 !important; right: 0 !important; bottom: 0 !important;
+  top: auto !important;
+  transform: none !important;
+  width: 100% !important; max-width: 640px; margin: 0 auto;
+  height: calc(64px + env(safe-area-inset-bottom));
+  padding: 0 0 env(safe-area-inset-bottom) !important;
+  box-sizing: border-box;
+  align-items: stretch;
+  justify-content: space-around;
+  background: var(--superficie) !important;
+  border: 0 !important; border-top: 1px solid var(--linea) !important;
+  border-radius: 0 !important; box-shadow: 0 -4px 16px rgba(0,0,0,.06) !important;
+  z-index: 60;
+}
+.barra-inferior a,
+.barra-inferior button {
+  flex: 1 1 0; min-width: 0; max-width: none;
+  height: 64px; min-height: 0 !important; padding: 8px 2px 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  background: none; border: 0; color: var(--gris); font: inherit; font-size: 11px; font-weight: 500; line-height: 1.1;
+  text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.barra-inferior svg { width: 24px; height: 24px; flex: 0 0 24px; }
+.barra-inferior span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.barra-inferior a[aria-current="page"],
+.barra-inferior button[aria-expanded="true"] { color: var(--oro-t); font-weight: 700; }
+body, body.inicio-app { padding-bottom: calc(64px + env(safe-area-inset-bottom)) !important; }
+/* sin efecto de desplazamiento dentro de la barra */
+.barra-inferior { overscroll-behavior: contain; }
