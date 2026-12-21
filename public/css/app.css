@@ -503,3 +503,17 @@ body, body.inicio-app { padding-bottom: calc(64px + env(safe-area-inset-bottom))
 .accesos-ajustes { display: grid; gap: 8px; margin: 4px 0 18px; }
 .accesos-ajustes a { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--linea); background: var(--superficie); color: var(--blanco); font-weight: 600; }
 .accesos-ajustes a:hover { text-decoration: none; border-color: var(--oro-p); }
+/* pie de página: instalar, compartir, valorar */
+.pie-app { max-width: 640px; margin: 28px auto 8px; padding: 0 16px; }
+.pie-app h2 { font-size: 1.2rem; margin: 0 0 12px; }
+.pie-acc { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+.pie-app .ayuda { margin: 8px 0; }
+.estrellas-form { border: 0; padding: 0; margin: 12px 0; }
+.estrellas-form legend { font-weight: 600; margin-bottom: 4px; }
+.estrellas-fila { display: flex; gap: 4px; }
+.estrella { min-width: 44px; min-height: 44px; font-size: 1.6rem; line-height: 1; background: none; border: 0; color: var(--oro-t); cursor: pointer; }
+/* criterio en la ficha */
+.criterios { display: grid; gap: 12px; }
+.crit { background: var(--superficie); border: 1px solid var(--linea); border-left: 3px solid var(--oro-p); border-radius: 12px; padding: 14px 16px; }
+.crit h3 { margin: 0 0 6px; font-size: 1rem; color: var(--oro-t); }
+.crit p { font-size: .95rem; margin: 0 0 8px; }

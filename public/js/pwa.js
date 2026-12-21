@@ -11,6 +11,7 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('beforeinstallprompt', function (ev) {
     try { if (localStorage.getItem(CLAVE)) return; } catch (e) {}
     ev.preventDefault();
+    window.CC_INSTALAR = ev;
     var aviso = document.createElement('div');
     aviso.className = 'aviso-instalar';
     aviso.innerHTML = '<p>Instala CasasCuba en tu teléfono para verla como una app.</p><div><button type="button" class="btn" id="ins-ok">Instalar</button><button type="button" class="btn btn-sec" id="ins-no">Ahora no</button></div>';
