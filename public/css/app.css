@@ -553,3 +553,8 @@ ul.accesos-ajustes .candado { color: var(--oro-t); flex: 0 0 16px; }
 .conexiones-lista { display: grid; gap: 8px; margin: 8px 0 16px; }
 .conexiones-lista .btn { text-align: center; }
 .sol-peligro { color: #b5524c; border-color: #b5524c; }
+
+/* MAPA DE LA FICHA (círculo aproximado + lugares cercanos) */
+.mapa-cont { height: 320px; width: 100%; border-radius: var(--radio, 10px); margin: 8px 0 12px; position: relative; z-index: 0; }
+.cercanos ul.lista-cercanos { padding-left: 18px; margin: 0; }
+.cercanos li { margin: 4px 0; line-height: 1.45; }

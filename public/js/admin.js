@@ -135,7 +135,7 @@
     ['#/propiedades?estado=borrador', 'Borradores'], ['#/propiedades?estado=reservado', 'Propiedades reservadas'],
     ['#/propiedades?estado=vendido', 'Propiedades vendidas'], ['#/propiedades?estado=alquilado', 'Propiedades alquiladas'],
     ['#/propiedades?estado=retirado', 'Propiedades retiradas'], ['-'],
-    ['#/ubicaciones', 'Categorías y ubicaciones'], ['#/whatsapp', 'Configuración de WhatsApp'],
+    ['#/ubicaciones', 'Categorías y ubicaciones'], ['#/mapa', 'Mapa y ubicación exacta'], ['#/whatsapp', 'Configuración de WhatsApp'],
     ['#/catalogo', 'Configuración del catálogo'], ['#/estadisticas', 'Estadísticas'], ['-'],
     ['/admin/solicitudes/?tipo=publicar', 'Solicitudes de vendedores'], ['/admin/solicitudes/?tipo=comprar', 'Solicitudes de compradores'],
     ['/admin/solicitudes/?tipo=valoracion', 'Comentarios y valoraciones'], ['/admin/solicitudes/', 'Todas las solicitudes']
@@ -171,7 +171,7 @@
       nueva: function () { return vistaForm(null); },
       editar: function () { return vistaForm(seg[1]); },
       propiedades: function () { return vistaLista(p); },
-      ubicaciones: vistaUbicaciones, whatsapp: vistaWhatsApp, catalogo: vistaCatalogo, estadisticas: vistaEstadisticas
+      ubicaciones: vistaUbicaciones, mapa: vistaMapa, whatsapp: vistaWhatsApp, catalogo: vistaCatalogo, estadisticas: vistaEstadisticas
     };
     var f = vistas[seg[0]] || vistas.panel;
     Promise.resolve().then(f).catch(function (err) { fallo(err); vista.innerHTML = '<p class="aviso-config">No se pudo cargar esta pantalla: ' + e(err.message) + '</p>'; });
@@ -666,6 +666,114 @@
       '<a class="btn btn-sec" href="#/nueva">Añadir otra propiedad</a></div></div>';
     $('#x-copiar').addEventListener('click', function () { copiarConAviso(url, 'Enlace copiado.'); });
     if (navigator.share) { var b = $('#x-compartir'); b.hidden = false; b.addEventListener('click', function () { navigator.share({ title: prop.titulo, text: texto, url: url }).catch(function () {}); }); }
+  }
+
+  // ---------------------------------------------------------------- mapa (ubicación exacta privada)
+  // La ubicación exacta solo se guarda en ubicacion_exacta (solo administradoras, por RLS).
+  // En propiedades solo se guarda un punto aproximado (lat_aprox/lng_aprox) a menos de 300 m del exacto.
+  var LEAFLET_JS = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+  var LEAFLET_CSS = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
+  var RADIO_M = 300;
+  var leafletCarga = null;
+
+  function cargarLeaflet() {
+    if (window.L) return Promise.resolve(window.L);
+    if (leafletCarga) return leafletCarga;
+    leafletCarga = new Promise(function (ok, bad) {
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = LEAFLET_CSS; document.head.appendChild(css);
+      var js = document.createElement('script'); js.src = LEAFLET_JS;
+      js.onload = function () { ok(window.L); };
+      js.onerror = function () { leafletCarga = null; bad(new Error('No se pudo cargar el mapa. Revisa la conexión.')); };
+      document.head.appendChild(js);
+    });
+    return leafletCarga;
+  }
+
+  function metrosEntre(a, b) {
+    var dLat = (a.lat - b.lat) * 111320, dLng = (a.lng - b.lng) * 111320 * Math.cos(a.lat * Math.PI / 180);
+    return Math.sqrt(dLat * dLat + dLng * dLng);
+  }
+
+  // Punto aleatorio dentro de un círculo de RADIO_M alrededor del exacto (el exacto siempre queda dentro).
+  function aproximar(p) {
+    var r = RADIO_M * 0.9 / 111320, ang = Math.random() * 2 * Math.PI, d = r * Math.sqrt(Math.random());
+    return {
+      lat: +(p.lat + d * Math.sin(ang)).toFixed(5),
+      lng: +(p.lng + d * Math.cos(ang) / Math.cos(p.lat * Math.PI / 180)).toFixed(5)
+    };
+  }
+
+  async function vistaMapa() {
+    var props = await fetchAll(function () {
+      return sb.from('propiedades').select('id,referencia,titulo,lat_aprox,lng_aprox').order('created_at', { ascending: false });
+    });
+    $('#vista').innerHTML = '<h1>Mapa y ubicación</h1>' +
+      '<p class="peq">Solo tú ves el punto exacto. El público verá un círculo de ' + RADIO_M + ' m que lo contiene. Elige una propiedad y haz clic en el mapa para marcar el punto (puedes arrastrar el marcador).</p>' +
+      '<label for="m-prop">Propiedad</label>' +
+      '<select id="m-prop"><option value="">Elige una propiedad…</option>' + props.map(function (p) {
+        return '<option value="' + e(p.id) + '">' + e(p.referencia + ' · ' + (p.titulo || '')) + (p.lat_aprox != null ? ' ✓' : '') + '</option>';
+      }).join('') + '</select>' +
+      '<div id="m-mapa" style="height:420px;margin:12px 0;border-radius:8px;position:relative;z-index:0"></div>' +
+      '<p id="m-estado" class="peq">Sin punto marcado.</p>' +
+      '<div class="acciones"><button class="btn" id="m-guardar" type="button" disabled>Guardar ubicación</button></div>';
+
+    var L = await cargarLeaflet();
+    var mapa = L.map('m-mapa').setView([21.5, -79.5], 7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa);
+
+    var marcador = null, circulo = null, punto = null, propId = null, propAprox = null;
+
+    function pintarCirculo() {
+      if (circulo) { circulo.remove(); circulo = null; }
+      if (propAprox) circulo = L.circle([propAprox.lat, propAprox.lng], { radius: RADIO_M, color: '#c9a646', fillOpacity: 0.15 }).addTo(mapa);
+    }
+    function poner(lat, lng) {
+      punto = { lat: lat, lng: lng };
+      if (marcador) marcador.setLatLng([lat, lng]);
+      else {
+        marcador = L.marker([lat, lng], { draggable: true }).addTo(mapa);
+        marcador.on('dragend', function () { var ll = marcador.getLatLng(); poner(ll.lat, ll.lng); });
+      }
+      $('#m-estado').textContent = 'Punto exacto: ' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ' (sin guardar)';
+      $('#m-guardar').disabled = !propId;
+    }
+    mapa.on('click', function (ev) { if (propId) poner(ev.latlng.lat, ev.latlng.lng); });
+
+    $('#m-prop').addEventListener('change', async function (ev) {
+      propId = ev.target.value || null;
+      var fila = props.find(function (p) { return p.id === propId; });
+      propAprox = fila && fila.lat_aprox != null ? { lat: fila.lat_aprox, lng: fila.lng_aprox } : null;
+      punto = null; if (marcador) { marcador.remove(); marcador = null; }
+      pintarCirculo();
+      $('#m-guardar').disabled = true;
+      if (!propId) { $('#m-estado').textContent = 'Sin punto marcado.'; return; }
+      try {
+        var r = chk(await sb.from('ubicacion_exacta').select('latitud,longitud').eq('propiedad_id', propId).maybeSingle());
+        if (r.data) { poner(r.data.latitud, r.data.longitud); mapa.setView([r.data.latitud, r.data.longitud], 16); }
+        else { $('#m-estado').textContent = 'Sin ubicación guardada. Haz clic en el mapa.'; if (propAprox) mapa.setView([propAprox.lat, propAprox.lng], 15); }
+        $('#m-guardar').disabled = !punto && !propId;
+      } catch (err) { fallo(err); }
+    });
+
+    $('#m-guardar').addEventListener('click', async function () {
+      if (!propId || !punto) return;
+      var btn = $('#m-guardar'); btn.disabled = true;
+      try {
+        chk(await sb.from('ubicacion_exacta').upsert({
+          propiedad_id: propId, latitud: punto.lat, longitud: punto.lng, actualizada_at: new Date().toISOString()
+        }, { onConflict: 'propiedad_id' }));
+        // El aproximado solo se recalcula si no existe o si el exacto nuevo quedó fuera del círculo.
+        var aprox = propAprox;
+        if (!aprox || metrosEntre(aprox, punto) > RADIO_M * 0.9) aprox = aproximar(punto);
+        chk(await sb.from('propiedades').update({ lat_aprox: aprox.lat, lng_aprox: aprox.lng }).eq('id', propId));
+        var fila = props.find(function (p) { return p.id === propId; });
+        if (fila) { fila.lat_aprox = aprox.lat; fila.lng_aprox = aprox.lng; }
+        propAprox = aprox; pintarCirculo();
+        $('#m-estado').textContent = 'Guardado. Punto exacto solo para ti; círculo público aproximado de ' + RADIO_M + ' m.';
+        toast('Ubicación guardada.');
+      } catch (err) { fallo(err); }
+      btn.disabled = false;
+    });
   }
 
   // ---------------------------------------------------------------- ubicaciones
