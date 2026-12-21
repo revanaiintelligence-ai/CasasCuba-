@@ -39,7 +39,8 @@
     if (p.habitaciones != null) datos.push(p.habitaciones + ' hab.');
     if (p.banos != null) datos.push(p.banos + ' baños');
     if (p.superficie_construida != null) datos.push(CC.formatoNumero(p.superficie_construida) + ' m²');
-    return '<a class="tarjeta-prop" href="/p/' + encodeURIComponent(p.referencia) + '">' +
+    var fav = window.CC_FAV ? window.CC_FAV.botonHtml(p.referencia) : '';
+    return '<div class="tarjeta-wrap"><a class="tarjeta-prop" href="/p/' + encodeURIComponent(p.referencia) + '">' +
       '<div class="tp-foto">' + img + '<div class="tp-etq">' + etq + '</div></div>' +
       '<div class="tp-cuerpo">' +
         '<span class="tp-ref">' + e(p.referencia) + ' · ' + e(CC.TIPOS[p.tipo] || '') + '</span>' +
@@ -47,7 +48,7 @@
         '<h3 class="tp-titulo">' + e(p.titulo) + '</h3>' +
         '<p class="tp-ubic">' + e(CC.ubicacionCorta(p)) + '</p>' +
         '<div class="tp-datos">' + datos.map(function (d) { return '<span>' + e(d) + '</span>'; }).join('') + '</div>' +
-      '</div></a>';
+      '</div></a>' + fav + '</div>';
   }
 
   // ---------- Filtros ----------
@@ -124,11 +125,29 @@
   function actualizarRecientes(f) { $('sec-recientes').hidden = !estado.recientes || hayFiltros(f); }
 
   var cargando = false;
+  function pintarChips() {
+    var c = $('chips-tipo'); if (!c) return;
+    var claves = [''].concat(Object.keys(CC.TIPOS));
+    c.innerHTML = claves.map(function (k) {
+      return '<button type="button" class="chip" data-tipo="' + k + '" aria-pressed="false">' + e(k ? CC.TIPOS[k] : 'Todas') + '</button>';
+    }).join('');
+    c.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.chip'); if (!b) return;
+      $('f-tipo').value = b.getAttribute('data-tipo'); buscar(true);
+    });
+  }
+  function marcarChips() {
+    var v = $('f-tipo').value;
+    document.querySelectorAll('#chips-tipo .chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tipo') === v)); });
+  }
+
   function buscar(reiniciar) {
     if (cargando) return;
     cargando = true;
     if (reiniciar) { estado.pagina = 0; $('rejilla').innerHTML = ''; }
+    $('resumen').textContent = 'Cargando…';
     var f = leerFiltros();
+    marcarChips();
     guardarEnUrl(f);
     actualizarRecientes(f);
     $('hint-orden').hidden = !((f.orden === 'precio_asc' || f.orden === 'precio_desc') && !f.moneda);
@@ -202,6 +221,8 @@
     $('filtros').addEventListener('submit', function (ev) { ev.preventDefault(); buscar(true); });
     $('f-buscar').addEventListener('submit', function (ev) { ev.preventDefault(); buscar(true); document.getElementById('catalogo').scrollIntoView(); });
     $('f-orden').addEventListener('change', function () { buscar(true); });
+    $('f-tipo').addEventListener('change', function () { marcarChips(); buscar(true); });
+    pintarChips();
     $('b-limpiar').addEventListener('click', function () {
       ['f-provincia', 'f-tipo', 'f-operacion', 'f-moneda', 'f-pmin', 'f-pmax', 'f-hab', 'f-banos', 'q'].forEach(function (id) { $(id).value = ''; });
       Object.keys(CC.CARACT_BOOL).forEach(function (k) { $('c-' + k).checked = false; });
