@@ -373,3 +373,94 @@ html:not([data-tema="oscuro"]) .marca .logo { background: #121212; border-radius
 .revisar-box p { margin: 0 0 6px; }
 .revisar-box ul { margin: 0 0 10px; padding-left: 18px; }
 .revisar-box li { margin: 2px 0; }
+
+/* ===================================================================
+   DISEÑO v3 · inspirado en la plantilla (Canva) de CasasCuba
+   Claro por defecto; oscuro con el mismo lenguaje. Negro, blanco y oro.
+   =================================================================== */
+:root { --oro-p: #c9a96e; --oro-t: #8a6a33; --superficie: #ffffff; --sombra: 0 6px 20px rgba(20,16,10,.08); --radio: 16px; }
+:root[data-tema="oscuro"] { --oro-p: #d4b27a; --oro-t: #d4b27a; --superficie: #171717; --sombra: 0 8px 24px rgba(0,0,0,.45); }
+body { font-family: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--negro); color: var(--blanco); padding-bottom: 92px; }
+h1, h2, h3 { font-family: 'Montserrat', system-ui, sans-serif; letter-spacing: -.01em; }
+.contenedor { padding-left: 16px; padding-right: 16px; }
+.eyebrow { color: var(--oro-t); text-transform: uppercase; letter-spacing: .16em; font-size: .75rem; font-weight: 600; margin: 0 0 8px; }
+
+/* cabecera */
+.cab { background: var(--cab-bg); }
+.marca-texto { font-weight: 700; font-size: 1rem; }
+.cab-acc { display: flex; gap: 8px; }
+.btn-ico { width: 44px; height: 44px; border-radius: 50%; background: var(--superficie); border: 1px solid var(--linea); display: inline-flex; align-items: center; justify-content: center; color: var(--blanco); }
+.btn-ico svg { width: 22px; height: 22px; }
+
+/* portada */
+.hero-app { margin: 0 -16px; }
+.hero-foto { aspect-ratio: 4 / 3.2; background: linear-gradient(160deg, var(--negro-3), var(--negro-2)); overflow: hidden; }
+.hero-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-txt { padding: 18px 16px 4px; }
+.hero-txt h1 { font-size: clamp(1.85rem, 7vw, 2.6rem); font-weight: 800; line-height: 1.08; margin: 0 0 16px; }
+.buscar-app input { width: 100%; min-height: 52px; border-radius: 999px; border: 1px solid var(--linea); background: var(--superficie); color: var(--blanco); padding: 0 20px; font: inherit; }
+.pills-app { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.pill { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 56px; border-radius: 999px; border: 1px solid var(--linea); background: var(--superficie); color: var(--blanco); font-weight: 600; font-size: .92rem; padding: 8px 14px; line-height: 1.2; }
+.pill:hover { text-decoration: none; }
+.pill-oro { background: var(--oro-p); border-color: var(--oro-p); color: #121212; }
+.bloque-app { padding: 26px 0 8px; }
+.cab-sec { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+.cab-sec h2 { font-size: 1.45rem; font-weight: 800; margin: 0; }
+.cab-sec a { color: var(--oro-t); font-weight: 600; font-size: .9rem; }
+.fila-dest { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: none; }
+.fila-dest::-webkit-scrollbar { display: none; }
+.dest-wrap { position: relative; flex: 0 0 72%; max-width: 280px; scroll-snap-align: start; }
+.dest { display: block; color: var(--blanco); }
+.dest:hover { text-decoration: none; }
+.dest img, .dest-sin { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--negro-3); display: block; }
+.dest h3 { font-size: 1rem; font-weight: 700; margin: 10px 0 2px; }
+.spec { color: var(--gris); font-size: .86rem; margin: 0; }
+.precio { color: var(--oro-t); font-weight: 700; font-size: 1.1rem; margin: 4px 0 0; }
+.dest-wrap .fav { position: absolute; top: 10px; right: 10px; }
+
+/* tarjetas del catálogo */
+.tarjeta-prop { border-radius: var(--radio); background: var(--superficie); border: 0; box-shadow: var(--sombra); overflow: hidden; }
+.tp-foto img { border-radius: 0; aspect-ratio: 4 / 3; }
+.tp-cuerpo { padding: 12px 14px 16px; }
+.tp-titulo { font-size: 1.05rem; font-weight: 700; }
+.tp-precio { color: var(--oro-t); font-weight: 800; font-size: 1.2rem; }
+
+/* favoritos */
+.titulo-app { margin: 12px 0 18px; }
+.titulo-app h1 { font-size: 2.2rem; font-weight: 800; margin: 0 0 6px; }
+.titulo-app p { color: var(--gris); margin: 0; }
+.lista-fav-app { display: grid; gap: 16px; }
+.fav-item { display: grid; grid-template-columns: 110px 1fr; gap: 14px; background: var(--superficie); border-radius: var(--radio); box-shadow: var(--sombra); padding: 10px; }
+.fav-foto img, .fav-foto .dest-sin { width: 110px; height: 100%; min-height: 100px; aspect-ratio: auto; border-radius: 12px; }
+.fav-txt h2 { font-size: 1rem; font-weight: 700; margin: 0 0 4px; }
+.fav-txt h2 a { color: var(--blanco); }
+.fav-acc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.fav-acc .btn { min-height: 44px; font-size: .9rem; }
+.fav-acc .fav { position: static; }
+.fav-pie { margin-top: 18px; }
+.fav-pie .btn { width: 100%; }
+.vacio { color: var(--gris); padding: 24px 0; }
+
+/* barra inferior: cuatro elementos, iconos de trazo dorado */
+.barra-inferior { background: var(--superficie) !important; border-top: 1px solid var(--linea); padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); }
+.barra-inferior a, .barra-inferior button { color: var(--gris); font-size: .72rem; font-weight: 500; gap: 4px; }
+.barra-inferior svg { width: 24px; height: 24px; color: var(--oro-t); }
+.barra-inferior a[aria-current="page"] { color: var(--oro-t); font-weight: 700; }
+
+/* paneles */
+.lista-mas a { font-weight: 600; }
+body:not(:has(.hero-app)) .pagina > h1:first-child { font-weight: 800; }
+@media (min-width: 720px) {
+  .hero-app { margin: 0; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 28px; }
+  .hero-foto { aspect-ratio: 4 / 3; border-radius: var(--radio); }
+  .hero-txt { padding: 0; }
+  .fila-dest { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
+  .dest-wrap { flex: none; max-width: none; }
+  .fav-item { grid-template-columns: 180px 1fr; }
+  .fav-foto img, .fav-foto .dest-sin { width: 180px; min-height: 140px; }
+}
+
+.hero-sin { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 8px; background: radial-gradient(circle at 50% 40%, #2a2418, #0d0d0d); color: #d4b27a; }
+.hero-marca { font-size: 2.2rem; font-weight: 800; letter-spacing: .04em; }
+.hero-sub { color: #e9e3d4; font-size: .9rem; }
+@media (max-width: 420px) { .marca-texto em { display: none; } .marca-texto { font-size: .95rem; } }
