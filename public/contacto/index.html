@@ -11,6 +11,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/css/app.css">
 <script src="/js/pwa.js" defer></script>
+<script src="/config.js"></script>
+<script src="/js/solicitud.js" defer></script>
 </head>
 <body>
 <header class="cab">
@@ -23,7 +25,7 @@
   </div>
 </header>
 <main class="contenedor pagina">
-<h1>Contacto</h1><p>Agentes principales:</p><div class="acciones"><a class="btn btn-wa" href="https://wa.me/5355661906" target="_blank" rel="noopener">WhatsApp · Rolando</a><a class="btn btn-wa" href="https://wa.me/5350153709" target="_blank" rel="noopener">WhatsApp · Yanela</a></div>
+<h1>Contacto</h1><form class="formulario" data-tipo="contacto" novalidate><label class="campo"><span>Mensaje</span><textarea name="mensaje" data-dato="mensaje" rows="4" maxlength="1000"></textarea></label><label class="campo"><span>Nombre</span><input type="text" name="nombre" maxlength="120" autocomplete="name"></label><label class="campo"><span>Número de WhatsApp o teléfono</span><input type="text" name="contacto" required minlength="5" maxlength="160" inputmode="tel" autocomplete="tel" placeholder="+53 ..."></label><label class="campo"><span>Canal preferido</span><select name="canal"><option value="whatsapp">WhatsApp</option><option value="telefono">Teléfono</option><option value="email">Correo</option><option value="telegram">Telegram</option></select></label><label class="trampa" aria-hidden="true">No rellenar<input type="text" name="web" tabindex="-1" autocomplete="off"></label><button class="btn" type="submit">Enviar</button><p class="form-aviso" role="status" aria-live="polite"></p></form><p class="peq">También puedes escribirnos directamente:</p><div class="acciones"><a class="btn btn-wa" href="https://wa.me/5355661906" target="_blank" rel="noopener">WhatsApp · Rolando</a><a class="btn btn-wa" href="https://wa.me/5350153709" target="_blank" rel="noopener">WhatsApp · Yanela</a></div>
 </main>
 <nav class="barra-inferior" aria-label="Accesos principales"><a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></a><a href="/catalogo/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Catálogo</span></a><a href="/nosotros/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0z"/></svg><span>Nosotros</span></a><a href="/blog/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span>Blog</span></a></nav>
 </body>
