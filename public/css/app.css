@@ -368,3 +368,8 @@ html:not([data-tema="oscuro"]) .marca .logo { background: #121212; border-radius
 :root[data-tema="oscuro"] .aviso { background: #2a1514; color: #f4f1ea; border-color: #8a3b36; }
 :root:not([data-tema="oscuro"]) .aviso strong { color: #3a1a18; }
 :root[data-tema="oscuro"] .aviso strong { color: #fff; }
+/* revisión de redacción */
+.revisar-box { background: var(--negro-3); border: 1px solid var(--oro); border-radius: 10px; padding: 12px 14px; margin: 8px 0 12px; color: var(--blanco); }
+.revisar-box p { margin: 0 0 6px; }
+.revisar-box ul { margin: 0 0 10px; padding-left: 18px; }
+.revisar-box li { margin: 2px 0; }
