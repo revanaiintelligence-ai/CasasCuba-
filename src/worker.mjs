@@ -42,6 +42,10 @@ export default {
     else if (path === '/sitemap.xml') res = await sitemap(request);
     else if (path === '/robots.txt') res = await robots(request);
     else if (path === '/config.js') res = await envConfig();
+    else if (path === '/catalogo' || path === '/catalogo/') {
+      // Ruta nueva del catálogo: sirve la misma página que "/" (las rutas actuales no cambian).
+      res = await env.ASSETS.fetch(new Request(new URL('/index.html', request.url), request));
+    }
     else {
       res = await env.ASSETS.fetch(request);
     }
