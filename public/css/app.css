@@ -348,3 +348,23 @@ html:not([data-tema="oscuro"]) .marca .logo { background: #121212; border-radius
 }
 
 .barra-inferior { background: var(--negro-2) !important; }
+
+/* ---- mejoras de experiencia ---- */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: 0 0 auto; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--linea); background: var(--negro-2); color: var(--blanco); font: inherit; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--oro); border-color: var(--oro); color: #121212; font-weight: 600; }
+.aviso-instalar { position: fixed; left: 12px; right: 12px; bottom: 80px; z-index: 50; background: var(--negro-2); color: var(--blanco); border: 1px solid var(--oro); border-radius: 12px; padding: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.aviso-instalar p { margin: 0 0 10px; }
+.aviso-instalar div { display: flex; gap: 8px; }
+.aviso-instalar .btn { flex: 1; }
+.traducir { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linea); }
+.traducir .btn { width: 100%; }
+.btn, .btn-sec, .btn-ico, .fav { min-height: 44px; }
+.btn-ico { min-width: 44px; }
+.barra-inferior a, .barra-inferior button { min-height: 52px; }
+/* avisos legibles en ambos temas */
+:root:not([data-tema="oscuro"]) .aviso { background: #f7e6e4; color: #3a1a18; border-color: #b5524c; }
+:root[data-tema="oscuro"] .aviso { background: #2a1514; color: #f4f1ea; border-color: #8a3b36; }
+:root:not([data-tema="oscuro"]) .aviso strong { color: #3a1a18; }
+:root[data-tema="oscuro"] .aviso strong { color: #fff; }

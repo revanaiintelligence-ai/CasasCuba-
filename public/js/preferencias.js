@@ -98,7 +98,7 @@
       method: 'POST',
       headers: { apikey: ENV.anonKey, Authorization: 'Bearer ' + ENV.anonKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify({ tipo: 'alerta', nombre: String(fd.get('nombre') || '').trim().slice(0, 120) || null, contacto: contacto, canal: fd.get('canal') || 'whatsapp', datos: datos })
-    }).then(function (r) { if (!r.ok) throw new Error(); form.reset(); msg.textContent = t.guardado; })
+    }).then(function (r) { if (!r.ok) throw new Error(); form.reset(); msg.textContent = t.guardado + (datos.precio_min || datos.precio_max ? ' Rango: ' + (datos.precio_min || '0') + ' – ' + (datos.precio_max || 'sin límite') + ' ' + datos.moneda + '.' : ''); })
       .catch(function () { msg.textContent = t.error; });
   }
 
@@ -107,6 +107,9 @@
     var cont = document.getElementById('lista-favoritos');
     if (!cont) return;
     var refs = FAV.lista(), t = IDIOMA[idioma()];
+    var cuenta = document.getElementById('cuenta-fav'), vaciar = document.getElementById('vaciar-fav');
+    if (cuenta) cuenta.textContent = refs.length ? (refs.length === 1 ? 'Tienes 1 propiedad guardada.' : 'Tienes ' + refs.length + ' propiedades guardadas.') : '';
+    if (vaciar) vaciar.hidden = !refs.length;
     if (!refs.length) { cont.innerHTML = '<p class="vacio">' + t.sinFav + '</p>'; return; }
     if (!ENV.supabaseUrl || !ENV.anonKey || !window.CC) { cont.innerHTML = ''; return; }
     var q = 'propiedades?select=referencia,titulo,tipo,precio,moneda,habitaciones,banos,zona,municipio,fotos(path,thumb_path,orden)&referencia=in.(' + refs.map(encodeURIComponent).join(',') + ')';
@@ -130,6 +133,7 @@
     aplicarIdioma(idioma());
     document.addEventListener('click', function (ev) {
       var t = ev.target;
+      if (t.closest && t.closest('#vaciar-fav')) { guardar(CLAVE_FAV, []); pintarFavoritos(); return; }
       var fav = t.closest && t.closest('.fav');
       if (fav) {
         ev.preventDefault(); ev.stopPropagation();
@@ -153,6 +157,8 @@
     if (af) af.addEventListener('submit', function (ev) { ev.preventDefault(); alertaSubmit(af); });
     var mon = document.getElementById('alerta-moneda');
     if (mon && window.CC) mon.innerHTML = window.CC.MONEDAS.map(function (m) { return '<option>' + m + '</option>'; }).join('');
+    var tr = document.getElementById('traducir');
+    if (tr) tr.href = 'https://translate.google.com/translate?sl=es&tl=en&u=' + encodeURIComponent(location.href);
     pintarFavoritos();
   });
 })();

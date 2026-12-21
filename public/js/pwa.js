@@ -4,3 +4,18 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
   });
 }
+
+// Aviso discreto para instalar la app (solo si el navegador lo permite).
+(function () {
+  var CLAVE = 'cc-instalar-cerrado';
+  window.addEventListener('beforeinstallprompt', function (ev) {
+    try { if (localStorage.getItem(CLAVE)) return; } catch (e) {}
+    ev.preventDefault();
+    var aviso = document.createElement('div');
+    aviso.className = 'aviso-instalar';
+    aviso.innerHTML = '<p>Instala CasasCuba en tu teléfono para verla como una app.</p><div><button type="button" class="btn" id="ins-ok">Instalar</button><button type="button" class="btn btn-sec" id="ins-no">Ahora no</button></div>';
+    document.body.appendChild(aviso);
+    aviso.querySelector('#ins-ok').addEventListener('click', function () { aviso.remove(); ev.prompt(); });
+    aviso.querySelector('#ins-no').addEventListener('click', function () { try { localStorage.setItem(CLAVE, '1'); } catch (e) {} aviso.remove(); });
+  });
+})();
