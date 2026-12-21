@@ -239,3 +239,19 @@ body.lb-abierto { overflow: hidden; }
 .pie .contenedor { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
 .pie p { margin: 4px 0; }
 .marca-pie { color: var(--oro); letter-spacing: .08em; font-weight: 600; }
+
+.articulo { max-width: 760px; margin: 0 auto; }
+.articulo h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); line-height: 1.25; font-weight: 500; margin: 8px 0 18px; }
+.articulo h2 { margin: 30px 0 10px; font-size: 1.25rem; font-weight: 500; color: var(--oro); }
+.articulo h3 { margin: 22px 0 8px; font-size: 1.08rem; font-weight: 600; color: var(--blanco); }
+.articulo p, .articulo li { line-height: 1.7; font-size: 1.02rem; }
+.articulo p { margin: 0 0 14px; }
+.articulo ul, .articulo ol { padding-left: 22px; margin: 0 0 14px; }
+.articulo blockquote { margin: 16px 0; padding: 10px 16px; border-left: 3px solid var(--oro); color: var(--gris); background: var(--oro-tenue); }
+.articulo hr { border: 0; border-top: 1px solid var(--linea); margin: 26px 0; }
+.articulo .tabla { overflow-x: auto; margin: 14px 0; }
+.articulo table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.articulo th, .articulo td { border: 1px solid var(--linea); padding: 8px 10px; text-align: left; vertical-align: top; }
+.articulo th { background: var(--negro-2); color: var(--oro); font-weight: 600; }
+.articulo .lang-tag { font-size: .78rem; text-transform: uppercase; letter-spacing: .09em; color: var(--gris); }
+.lista-blog li a { color: var(--blanco); }
