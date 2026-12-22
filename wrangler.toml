@@ -5,6 +5,11 @@ compatibility_date = "2026-12-16"
 # nodejs_compat_populate_process_env: process.env con SUPABASE_URL y SUPABASE_ANON_KEY (lib/data.mjs).
 compatibility_flags = ["nodejs_compat", "nodejs_compat_populate_process_env"]
 
+# Enlace interno a AIProvider (misma cuenta): evita llamar a su dirección pública workers.dev.
+[[services]]
+binding = "AIPROVIDER"
+service = "aiprovider"
+
 [assets]
 directory = "./public"
 binding = "ASSETS"
