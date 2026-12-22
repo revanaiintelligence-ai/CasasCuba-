@@ -136,7 +136,7 @@
     ['#/propiedades?estado=vendido', 'Propiedades vendidas'], ['#/propiedades?estado=alquilado', 'Propiedades alquiladas'],
     ['#/propiedades?estado=retirado', 'Propiedades retiradas'], ['-'],
     ['#/ubicaciones', 'Categorías y ubicaciones'], ['#/mapa', 'Mapa y ubicación exacta'], ['#/whatsapp', 'Configuración de WhatsApp'],
-    ['#/catalogo', 'Configuración del catálogo'], ['#/estadisticas', 'Estadísticas'], ['-'],
+    ['#/catalogo', 'Configuración del catálogo'], ['#/estadisticas', 'Estadísticas'], ['#/uso-chat', 'Uso del chat'], ['-'],
     ['/admin/solicitudes/?tipo=publicar', 'Solicitudes de vendedores'], ['/admin/solicitudes/?tipo=comprar', 'Solicitudes de compradores'],
     ['/admin/solicitudes/?tipo=valoracion', 'Comentarios y valoraciones'], ['/admin/solicitudes/', 'Todas las solicitudes']
   ];
@@ -171,7 +171,7 @@
       nueva: function () { return vistaForm(null); },
       editar: function () { return vistaForm(seg[1]); },
       propiedades: function () { return vistaLista(p); },
-      ubicaciones: vistaUbicaciones, mapa: vistaMapa, whatsapp: vistaWhatsApp, catalogo: vistaCatalogo, estadisticas: vistaEstadisticas
+      ubicaciones: vistaUbicaciones, mapa: vistaMapa, whatsapp: vistaWhatsApp, catalogo: vistaCatalogo, estadisticas: vistaEstadisticas, 'uso-chat': vistaUsoChat
     };
     var f = vistas[seg[0]] || vistas.panel;
     Promise.resolve().then(f).catch(function (err) { fallo(err); vista.innerHTML = '<p class="aviso-config">No se pudo cargar esta pantalla: ' + e(err.message) + '</p>'; });
@@ -240,6 +240,26 @@
       '<p><a class="btn" href="#/nueva">+ Añadir propiedad</a></p>' + bloqueConexiones() +
       '<div class="panel-bloque"><h2>Últimas propiedades</h2>' + listaUltimas(t, 6) + '</div>';
     activarConexiones();
+  }
+
+  // Uso del chat: llamadas a Gemini por día y resultado (para saber el límite real).
+  async function vistaUsoChat() {
+    var desde = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+    var filas = chk(await sb.from('uso_ia').select('created_at,resultado,tokens_entrada,tokens_salida').gte('created_at', desde).order('created_at', { ascending: false }).limit(5000)).data || [];
+    var porDia = {};
+    filas.forEach(function (f) {
+      var d = new Date(f.created_at).toLocaleDateString('es-CU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      var r = porDia[d] || (porDia[d] = { ok: 0, cuota: 0, saturado: 0, error: 0, tin: 0, tout: 0 });
+      r[f.resultado || 'ok'] = (r[f.resultado || 'ok'] || 0) + 1;
+      r.tin += f.tokens_entrada || 0; r.tout += f.tokens_salida || 0;
+    });
+    var filasHtml = Object.keys(porDia).map(function (d) {
+      var r = porDia[d];
+      return '<tr><td>' + e(d) + '</td><td>' + r.ok + '</td><td>' + r.cuota + '</td><td>' + r.saturado + '</td><td>' + r.error + '</td><td>' + r.tin + '</td><td>' + r.tout + '</td></tr>';
+    }).join('') || '<tr><td colspan="7">Aún no hay llamadas registradas.</td></tr>';
+    $('#vista').innerHTML = '<h1>Uso del chat</h1>' +
+      '<p class="peq">Cada pregunta que llega a Gemini queda anotada: <b>ok</b> = respondió, <b>cuota</b> = límite gratuito agotado (429), <b>saturado</b> = Gemini ocupado (503), <b>error</b> = otro fallo. Para el límite exacto de tu clave revisa <a href="https://aistudio.google.com/rate-limit" target="_blank" rel="noopener">aistudio.google.com/rate-limit</a>.</p>' +
+      '<div class="tabla-wrap"><table class="tabla"><thead><tr><th>Día</th><th>ok</th><th>cuota</th><th>saturado</th><th>error</th><th>Tokens entrada</th><th>Tokens salida</th></tr></thead><tbody>' + filasHtml + '</tbody></table></div>';
   }
 
   async function vistaEstadisticas() {
