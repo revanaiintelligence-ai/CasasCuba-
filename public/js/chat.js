@@ -1,0 +1,148 @@
+// Chat del cliente: página propia con burbujas (cliente a la derecha, asistente a la izquierda).
+// Las respuestas del asistente se muestran como texto seguro: párrafos, listas con puntos y negritas.
+(function () {
+  var hilo = document.getElementById('chat-hilo');
+  var form = document.getElementById('chat-form');
+  if (!hilo || !form) return;
+  var campo = form.querySelector('textarea');
+  var zona = document.getElementById('chat-zona');
+  var login = document.getElementById('chat-login');
+  var quien = document.getElementById('chat-quien');
+  var error = document.getElementById('chat-error');
+  var btnRefrescar = document.getElementById('chat-refrescar');
+
+  function mostrarError(texto) {
+    error.textContent = texto;
+    error.hidden = false;
+  }
+  function ocultarError() {
+    error.hidden = true;
+    error.textContent = '';
+  }
+
+  // Texto con **negritas** sin usar innerHTML.
+  function enLinea(el, texto) {
+    var partes = String(texto).split(/\*\*(.+?)\*\*/);
+    for (var i = 0; i < partes.length; i++) {
+      if (!partes[i]) continue;
+      if (i % 2 === 1) {
+        var fuerte = document.createElement('strong');
+        fuerte.textContent = partes[i];
+        el.appendChild(fuerte);
+      } else {
+        el.appendChild(document.createTextNode(partes[i]));
+      }
+    }
+  }
+
+  // Convierte la respuesta en párrafos y listas (puntos o numeradas).
+  function pintarRespuesta(contenedor, texto) {
+    var lineas = String(texto || '').replace(/\r/g, '').split('\n');
+    var lista = null;
+    var tipoLista = null;
+    function cerrarLista() { lista = null; tipoLista = null; }
+    lineas.forEach(function (linea) {
+      var t = linea.trim();
+      if (!t) { cerrarLista(); return; }
+      var numerada = t.match(/^(\d+)[.)]\s+(.*)$/);
+      var punto = t.match(/^[-*•]\s+(.*)$/);
+      if (numerada || punto) {
+        var tipo = numerada ? 'ol' : 'ul';
+        if (tipoLista !== tipo) {
+          lista = document.createElement(tipo);
+          contenedor.appendChild(lista);
+          tipoLista = tipo;
+        }
+        var li = document.createElement('li');
+        enLinea(li, numerada ? numerada[2] : punto[1]);
+        lista.appendChild(li);
+        return;
+      }
+      cerrarLista();
+      var p = document.createElement('p');
+      enLinea(p, t);
+      contenedor.appendChild(p);
+    });
+  }
+
+  function burbuja(rol, texto) {
+    var d = document.createElement('div');
+    d.className = 'cc-burbuja ' + (rol === 'usuario' ? 'cc-tu' : 'cc-ia');
+    if (rol === 'usuario') d.textContent = texto;
+    else pintarRespuesta(d, texto);
+    hilo.appendChild(d);
+    hilo.scrollTop = hilo.scrollHeight;
+    return d;
+  }
+
+  function cargarHistorial() {
+    hilo.innerHTML = '';
+    fetch('/api/cliente/chat', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : { mensajes: [] }; })
+      .then(function (h) {
+        var mensajes = h.mensajes || [];
+        if (!mensajes.length) {
+          var vacio = document.createElement('p');
+          vacio.className = 'ayuda';
+          vacio.textContent = 'Aún no hay mensajes. Escribe tu primera consulta.';
+          hilo.appendChild(vacio);
+          return;
+        }
+        mensajes.forEach(function (m) { burbuja(m.rol, m.texto); });
+      })
+      .catch(function () { mostrarError('No se pudo cargar la conversación.'); });
+  }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var texto = campo.value.trim();
+    if (!texto) return;
+    ocultarError();
+    burbuja('usuario', texto);
+    campo.value = '';
+    var espera = burbuja('asistente', 'Escribiendo…');
+    espera.classList.add('cc-espera');
+    fetch('/api/cliente/chat', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mensaje: texto })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (datos) { return { ok: r.ok, datos: datos }; });
+    }).then(function (res) {
+      espera.remove();
+      if (res.ok) {
+        burbuja('asistente', res.datos.respuesta);
+      } else {
+        campo.value = texto;
+        mostrarError(res.datos.error || 'No se pudo enviar. Inténtalo de nuevo.');
+      }
+    }).catch(function () {
+      espera.remove();
+      campo.value = texto;
+      mostrarError('Sin conexión. Inténtalo de nuevo.');
+    });
+  });
+
+  campo.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && !ev.shiftKey) {
+      ev.preventDefault();
+      form.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
+  });
+
+  if (btnRefrescar) btnRefrescar.addEventListener('click', cargarHistorial);
+
+  fetch('/api/cliente/yo', { credentials: 'same-origin' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (d && d.codigo) {
+        zona.hidden = false;
+        quien.textContent = 'Hola, ' + d.nombre + ' · ' + d.codigo;
+        cargarHistorial();
+      } else {
+        login.hidden = false;
+      }
+    })
+    .catch(function () { login.hidden = false; });
+})();

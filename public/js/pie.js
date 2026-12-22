@@ -47,3 +47,14 @@
     });
   }
 })();
+
+// Botón flotante para chatear con el asistente del cliente (no aparece en la propia página de chat).
+(function () {
+  if (location.pathname.indexOf('/cliente/chat') === 0) return;
+  var a = document.createElement('a');
+  a.href = '/cliente/chat/';
+  a.className = 'chat-flot';
+  a.setAttribute('aria-label', 'Chatear con CasasCuba');
+  a.textContent = 'Chat';
+  document.body.appendChild(a);
+})();
