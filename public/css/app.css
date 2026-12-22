@@ -607,6 +607,8 @@ ul.accesos-ajustes .candado { color: var(--oro-t); flex: 0 0 16px; }
 
 /* Tarjetas de propiedades dentro del chat */
 .cc-tarjetas { display: flex; gap: 10px; overflow-x: auto; padding: 6px 0 2px; margin-top: 6px; scroll-snap-type: x mandatory; }
+.cc-ficha-enlace { display: flex; flex-direction: column; flex: 1; color: inherit; text-decoration: none; }
+.cc-video { display: block; padding: 8px 10px; font-size: .85rem; font-weight: 700; color: var(--oro); border-top: 1px solid var(--linea); text-decoration: none; }
 .cc-ficha { flex: 0 0 200px; scroll-snap-align: start; background: var(--negro-2); border: 1px solid var(--linea); border-radius: 12px; overflow: hidden; color: inherit; text-decoration: none; display: flex; flex-direction: column; }
 .cc-ficha img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--negro-3); }
 .cc-ficha-cuerpo { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 10px; font-size: .85rem; }

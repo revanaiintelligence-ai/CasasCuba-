@@ -71,8 +71,10 @@
     var fila = document.createElement('div');
     fila.className = 'cc-tarjetas';
     propiedades.forEach(function (p) {
+      var tarjeta = document.createElement('div');
+      tarjeta.className = 'cc-ficha';
       var a = document.createElement('a');
-      a.className = 'cc-ficha';
+      a.className = 'cc-ficha-enlace';
       a.href = '/p/' + encodeURIComponent(p.referencia);
       if (p.foto) {
         var img = document.createElement('img');
@@ -99,7 +101,17 @@
       ref.textContent = p.referencia;
       cuerpo.appendChild(ref);
       a.appendChild(cuerpo);
-      fila.appendChild(a);
+      tarjeta.appendChild(a);
+      if (p.video && /^https?:\/\//.test(p.video)) {
+        var vid = document.createElement('a');
+        vid.className = 'cc-video';
+        vid.href = p.video;
+        vid.target = '_blank';
+        vid.rel = 'noopener nofollow';
+        vid.textContent = '▶ Ver video';
+        tarjeta.appendChild(vid);
+      }
+      fila.appendChild(tarjeta);
     });
     contenedor.appendChild(fila);
   }

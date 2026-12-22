@@ -119,6 +119,7 @@ create table if not exists public.propiedades (
   representante_id uuid references public.representantes(id) on delete set null,
   whatsapp_override text,
   enlaces_fotos text[] not null default '{}',
+  enlaces_videos text[] not null default '{}',
 
   publicada_at timestamptz,
   created_at timestamptz not null default now(),

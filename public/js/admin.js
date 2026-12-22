@@ -362,7 +362,7 @@
     ['id', 'referencia', 'created_at', 'updated_at', 'publicada_at'].forEach(function (k) { delete o[k]; });
     o.titulo = o.titulo + ' (copia)'; o.estado = 'borrador'; o.destacada = false;
     // La copia es una propiedad nueva: no hereda el nivel de verificación (solo se asigna a mano) ni las fotos de la original.
-    o.verificacion = null; o.enlaces_fotos = [];
+    o.verificacion = null; o.enlaces_fotos = []; o.enlaces_videos = [];
     var n = chk(await sb.from('propiedades').insert(o).select().single()).data;
     toast('Copia creada como borrador: ' + n.referencia + ' (sin fotografías ni nivel de verificación).');
     location.hash = '#/editar/' + n.id;
@@ -461,7 +461,7 @@
       });
       FORM.ref = p.referencia;
     } else {
-      p = { tipo: 'casa', operacion: 'venta', estado: 'borrador', moneda: 'USD', negociable: false, otras_caracteristicas: [], enlaces_fotos: [] };
+      p = { tipo: 'casa', operacion: 'venta', estado: 'borrador', moneda: 'USD', negociable: false, otras_caracteristicas: [], enlaces_fotos: [], enlaces_videos: [] };
     }
     if (FORM.fotos.length && !FORM.fotos.some(function (f) { return f.principal; })) FORM.fotos[0].principal = true;
 
@@ -511,6 +511,7 @@
         '<p class="ayuda">Puedes elegir varias a la vez (JPG, PNG o WebP). Se reducen automáticamente antes de subirse. Usa ◀ ▶ para cambiar el orden y ★ para la principal.</p><p class="progreso" id="prog"></p></div>' +
         '<div class="fotos-grid" id="fotos-grid"></div>' +
         fld('enlaces_fotos', 'Enlaces a carpetas externas de fotografías (opcional)', (p.enlaces_fotos || []).join('\n'), { tipo: 'textarea', filas: 2, ayuda: 'Un enlace por línea (Google Drive, Dropbox…). Aparecen en la ficha como "Más fotografías".' }) +
+        fld('enlaces_videos', 'Enlaces de videos (opcional)', (p.enlaces_videos || []).join('\n'), { tipo: 'textarea', filas: 2, ayuda: 'Un enlace por línea (YouTube, Google Drive, Dropbox…). Aparecen en la ficha como "Videos".' }) +
       '</div></details>' +
       '<p class="error-txt" id="f-err" role="alert"></p>' +
       '<div class="barra-guardar">' +
@@ -593,6 +594,9 @@
     var enl = V('enlaces_fotos').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
     o.enlaces_fotos = enl.map(CC.urlSegura).filter(Boolean);
     if (o.enlaces_fotos.length < enl.length) errs.push('Algún enlace de fotografías no es válido (debe empezar por http:// o https://).');
+    var vid = V('enlaces_videos').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    o.enlaces_videos = vid.map(CC.urlSegura).filter(Boolean);
+    if (o.enlaces_videos.length < vid.length) errs.push('Algún enlace de video no es válido (debe empezar por http:// o https://).');
     return { fila: o, errs: errs };
   }
 
