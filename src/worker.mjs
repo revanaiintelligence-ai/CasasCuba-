@@ -48,8 +48,8 @@ export default {
     else if (path === '/api/cliente/chat' && request.method === 'POST') res = await responder(request, env);
     else if (path.startsWith('/api/cliente/')) res = await manejarCliente(request, env);
     else if (path === '/catalogo' || path === '/catalogo/') {
-      // Ruta nueva del catálogo: sirve la misma página que "/" (las rutas actuales no cambian).
-      res = await env.ASSETS.fetch(new Request(new URL('/index.html', request.url), request));
+      // Catálogo completo: sirve public/catalogo/index.html (destacadas + listado).
+      res = await env.ASSETS.fetch(new Request(new URL('/catalogo/', request.url), request));
     }
     else {
       res = await env.ASSETS.fetch(request);
