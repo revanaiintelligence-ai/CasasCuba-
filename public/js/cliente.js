@@ -51,9 +51,41 @@
   function pintarSinSesion() {
     form.hidden = false; enlace.hidden = false; salir.hidden = true; estado.hidden = true;
   }
+  var chat = document.getElementById('chat');
+  var chatMsgs = document.getElementById('chat-mensajes');
+  var formChat = document.getElementById('form-chat');
+  function burbuja(rol, texto) {
+    var b = document.createElement('p');
+    b.className = 'burbuja ' + (rol === 'usuario' ? 'tuya' : 'asistente');
+    b.textContent = texto;
+    chatMsgs.appendChild(b);
+    chatMsgs.scrollTop = chatMsgs.scrollHeight;
+  }
   function pintarConSesion(d) {
     form.hidden = true; enlace.hidden = true; salir.hidden = false; estado.hidden = false;
-    estado.textContent = 'Hola, ' + d.nombre + '. Tu código de cliente es ' + d.codigo + '. El chat con el asistente estará disponible pronto.';
+    estado.textContent = 'Hola, ' + d.nombre + '. Tu código de cliente es ' + d.codigo + '.';
+    chat.hidden = false;
+    fetch('/api/cliente/chat', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : { mensajes: [] }; })
+      .then(function (h) { (h.mensajes || []).forEach(function (m) { burbuja(m.rol, m.texto); }); });
+  }
+  if (formChat) {
+    formChat.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var campo = formChat.querySelector('textarea');
+      var m = document.querySelector('#chat .mensaje');
+      var texto = campo.value.trim();
+      if (!texto) return;
+      burbuja('usuario', texto);
+      campo.value = '';
+      m.hidden = true;
+      var pensando = document.createElement('p');
+      pensando.className = 'burbuja asistente'; pensando.textContent = 'Escribiendo…';
+      chatMsgs.appendChild(pensando);
+      enviar('/api/cliente/chat', { mensaje: texto }).then(function (r) {
+        pensando.remove();
+        if (r.ok) { burbuja('asistente', r.datos.respuesta); } else { mostrar(m, textoError(r.datos), false); }
+      }).catch(function () { pensando.remove(); mostrar(m, 'Sin conexión. Inténtalo de nuevo.', false); });
+    });
   }
   fetch('/api/cliente/yo', { credentials: 'same-origin' }).then(function (r) {
     return r.ok ? r.json() : null;
