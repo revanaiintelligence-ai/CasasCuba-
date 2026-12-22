@@ -49,12 +49,72 @@
 })();
 
 // Botón flotante para chatear con el asistente del cliente (no aparece en la propia página de chat).
+// Se puede arrastrar por la pantalla; si solo se toca, abre el chat. La posición se recuerda en este navegador.
 (function () {
   if (location.pathname.indexOf('/cliente/chat') === 0) return;
   var a = document.createElement('a');
   a.href = '/cliente/chat/';
   a.className = 'chat-flot';
-  a.setAttribute('aria-label', 'Chatear con CasasCuba');
+  a.setAttribute('aria-label', 'Chatear con CasasCuba. Puedes arrastrar este botón.');
   a.textContent = 'Chat';
   document.body.appendChild(a);
+
+  var CLAVE = 'cc-chat-pos';
+  var margen = 8;
+  function guardar(x, y) {
+    try { localStorage.setItem(CLAVE, JSON.stringify({ x: x, y: y })); } catch (e) {}
+  }
+  function leer() {
+    try { return JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { return null; }
+  }
+  function ajustar(x, y) {
+    var w = a.offsetWidth, h = a.offsetHeight;
+    var maxX = window.innerWidth - w - margen, maxY = window.innerHeight - h - margen;
+    return { x: Math.min(Math.max(x, margen), Math.max(margen, maxX)), y: Math.min(Math.max(y, margen), Math.max(margen, maxY)) };
+  }
+  function colocar(x, y) {
+    var p = ajustar(x, y);
+    a.style.left = p.x + 'px';
+    a.style.top = p.y + 'px';
+    a.style.right = 'auto';
+    a.style.bottom = 'auto';
+    return p;
+  }
+  var guardado = leer();
+  if (guardado && typeof guardado.x === 'number' && typeof guardado.y === 'number') colocar(guardado.x, guardado.y);
+
+  var inicio = null, arrastrando = false;
+  a.addEventListener('pointerdown', function (ev) {
+    var r = a.getBoundingClientRect();
+    inicio = { px: ev.clientX, py: ev.clientY, x: r.left, y: r.top };
+    arrastrando = false;
+    a.setPointerCapture && a.setPointerCapture(ev.pointerId);
+  });
+  a.addEventListener('pointermove', function (ev) {
+    if (!inicio) return;
+    var dx = ev.clientX - inicio.px, dy = ev.clientY - inicio.py;
+    if (!arrastrando && Math.abs(dx) + Math.abs(dy) < 6) return;
+    arrastrando = true;
+    ev.preventDefault();
+    colocar(inicio.x + dx, inicio.y + dy);
+  });
+  function terminar() {
+    if (!inicio) return;
+    var fue = arrastrando;
+    inicio = null;
+    if (fue) {
+      var r = a.getBoundingClientRect();
+      guardar(r.left, r.top);
+      a.dataset.arrastrado = '1';
+      setTimeout(function () { delete a.dataset.arrastrado; }, 0);
+    }
+  }
+  a.addEventListener('pointerup', terminar);
+  a.addEventListener('pointercancel', function () { inicio = null; });
+  a.addEventListener('click', function (ev) {
+    if (a.dataset.arrastrado) ev.preventDefault();
+  });
+  window.addEventListener('resize', function () {
+    if (a.style.left) { var r = a.getBoundingClientRect(); colocar(r.left, r.top); }
+  });
 })();
