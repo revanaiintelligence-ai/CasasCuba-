@@ -4,6 +4,7 @@ import ficha from '../netlify/functions/ficha.mjs';
 import sitemap from '../netlify/functions/sitemap.mjs';
 import robots from '../netlify/functions/robots.mjs';
 import envConfig from '../netlify/functions/env-config.mjs';
+import { manejarCliente } from '../lib/cliente-api.mjs';
 
 const CABECERAS_GLOBALES = {
   'X-Content-Type-Options': 'nosniff',
@@ -42,6 +43,7 @@ export default {
     else if (path === '/sitemap.xml') res = await sitemap(request);
     else if (path === '/robots.txt') res = await robots(request);
     else if (path === '/config.js') res = await envConfig();
+    else if (path.startsWith('/api/cliente/')) res = await manejarCliente(request, env);
     else if (path === '/catalogo' || path === '/catalogo/') {
       // Ruta nueva del catálogo: sirve la misma página que "/" (las rutas actuales no cambian).
       res = await env.ASSETS.fetch(new Request(new URL('/index.html', request.url), request));
