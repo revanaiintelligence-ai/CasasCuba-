@@ -20,7 +20,12 @@
     3: 'Documentación completa verificada',
     4: 'Documentación notarialmente verificada'
   };
-  var CARACT_BOOL = { garaje: 'Garaje', terraza: 'Terraza', patio: 'Patio', jardin: 'Jardín', piscina: 'Piscina', cisterna: 'Cisterna' };
+  var CARACT_BOOL = {
+    garaje: 'Garaje', terraza: 'Terraza', patio: 'Patio', jardin: 'Jardín', piscina: 'Piscina', cisterna: 'Cisterna',
+    balcon: 'Balcón', portal: 'Portal', placa_libre: 'Placa libre', gimnasio: 'Gimnasio', patio_tierra: 'Patio de tierra',
+    azotea: 'Azotea', cuarto_servicio: 'Cuarto de servicio', planta_electrica: 'Planta eléctrica', tanque_elevado: 'Tanque elevado',
+    calentador_solar: 'Calentador solar', aire_acondicionado: 'Aire acondicionado', ascensor: 'Ascensor', seguridad_24h: 'Seguridad 24 h'
+  };
   var CARACT_TEXTO = {
     agua: 'Agua', electricidad: 'Electricidad', climatizacion: 'Climatización',
     mobiliario: 'Mobiliario', seguridad: 'Seguridad', respaldo_energetico: 'Respaldo energético'
