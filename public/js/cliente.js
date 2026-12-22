@@ -65,9 +65,15 @@
     form.hidden = true; enlace.hidden = true; salir.hidden = false; estado.hidden = false;
     estado.textContent = 'Hola, ' + d.nombre + '. Tu código de cliente es ' + d.codigo + '.';
     chat.hidden = false;
+    cargarHistorial();
+  }
+  function cargarHistorial() {
+    chatMsgs.innerHTML = '';
     fetch('/api/cliente/chat', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : { mensajes: [] }; })
       .then(function (h) { (h.mensajes || []).forEach(function (m) { burbuja(m.rol, m.texto); }); });
   }
+  var btnRefrescar = document.getElementById('btn-refrescar');
+  if (btnRefrescar) btnRefrescar.addEventListener('click', cargarHistorial);
   if (formChat) {
     formChat.addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -83,8 +89,8 @@
       chatMsgs.appendChild(pensando);
       enviar('/api/cliente/chat', { mensaje: texto }).then(function (r) {
         pensando.remove();
-        if (r.ok) { burbuja('asistente', r.datos.respuesta); } else { mostrar(m, textoError(r.datos), false); }
-      }).catch(function () { pensando.remove(); mostrar(m, 'Sin conexión. Inténtalo de nuevo.', false); });
+        if (r.ok) { burbuja('asistente', r.datos.respuesta); } else { campo.value = texto; mostrar(m, textoError(r.datos), false); }
+      }).catch(function () { pensando.remove(); campo.value = texto; mostrar(m, 'Sin conexión. Inténtalo de nuevo.', false); });
     });
   }
   fetch('/api/cliente/yo', { credentials: 'same-origin' }).then(function (r) {
