@@ -597,3 +597,10 @@ ul.accesos-ajustes .candado { color: var(--oro-t); flex: 0 0 16px; }
 .chat-entrada { display: flex; gap: 8px; align-items: flex-end; padding: 10px 0 16px; border-top: 1px solid var(--linea); }
 .chat-entrada textarea { flex: 1; resize: none; min-height: 44px; }
 .chat-zona > .mensaje { margin: 6px 0 0; }
+
+/* Listado del catálogo: 2 tarjetas por fila en móvil y 3 en pantallas grandes */
+#rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#rejilla .tp-cuerpo { padding: 10px 10px 12px; }
+#rejilla .tp-titulo { font-size: .95rem; }
+#rejilla .tp-precio { font-size: 1.02rem; }
+@media (min-width: 900px) { #rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
