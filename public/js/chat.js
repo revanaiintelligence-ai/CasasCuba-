@@ -65,11 +65,50 @@
     });
   }
 
-  function burbuja(rol, texto) {
+  // Tarjetas de propiedades con foto principal; cada una abre su ficha.
+  function pintarTarjetas(contenedor, propiedades) {
+    if (!propiedades || !propiedades.length) return;
+    var fila = document.createElement('div');
+    fila.className = 'cc-tarjetas';
+    propiedades.forEach(function (p) {
+      var a = document.createElement('a');
+      a.className = 'cc-ficha';
+      a.href = '/p/' + encodeURIComponent(p.referencia);
+      if (p.foto) {
+        var img = document.createElement('img');
+        img.src = p.foto;
+        img.alt = p.titulo || '';
+        img.loading = 'lazy';
+        a.appendChild(img);
+      }
+      var cuerpo = document.createElement('div');
+      cuerpo.className = 'cc-ficha-cuerpo';
+      var titulo = document.createElement('strong');
+      titulo.textContent = p.titulo || p.referencia;
+      cuerpo.appendChild(titulo);
+      var precio = document.createElement('span');
+      precio.className = 'cc-precio';
+      precio.textContent = p.precio != null ? Number(p.precio).toLocaleString('en-US') + ' ' + (p.moneda || '') : 'Precio a consultar';
+      cuerpo.appendChild(precio);
+      var zona = document.createElement('span');
+      zona.className = 'cc-zona';
+      zona.textContent = [p.municipio, p.zona].filter(Boolean).join(', ') + (p.habitaciones != null ? ' · ' + p.habitaciones + ' hab.' : '');
+      cuerpo.appendChild(zona);
+      var ref = document.createElement('span');
+      ref.className = 'cc-ref';
+      ref.textContent = p.referencia;
+      cuerpo.appendChild(ref);
+      a.appendChild(cuerpo);
+      fila.appendChild(a);
+    });
+    contenedor.appendChild(fila);
+  }
+
+  function burbuja(rol, texto, propiedades) {
     var d = document.createElement('div');
     d.className = 'cc-burbuja ' + (rol === 'usuario' ? 'cc-tu' : 'cc-ia');
     if (rol === 'usuario') d.textContent = texto;
-    else pintarRespuesta(d, texto);
+    else { pintarRespuesta(d, texto); pintarTarjetas(d, propiedades); }
     hilo.appendChild(d);
     hilo.scrollTop = hilo.scrollHeight;
     return d;
@@ -88,7 +127,7 @@
           hilo.appendChild(vacio);
           return;
         }
-        mensajes.forEach(function (m) { burbuja(m.rol, m.texto); });
+        mensajes.forEach(function (m) { burbuja(m.rol, m.texto, m.propiedades); });
       })
       .catch(function () { mostrarError('No se pudo cargar la conversación.'); });
   }
@@ -112,7 +151,7 @@
     }).then(function (res) {
       espera.remove();
       if (res.ok) {
-        burbuja('asistente', res.datos.respuesta);
+        burbuja('asistente', res.datos.respuesta, res.datos.propiedades);
       } else {
         campo.value = texto;
         mostrarError(res.datos.error || 'No se pudo enviar. Inténtalo de nuevo.');
