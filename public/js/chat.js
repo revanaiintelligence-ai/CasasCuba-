@@ -5,6 +5,9 @@
   var form = document.getElementById('chat-form');
   if (!hilo || !form) return;
   var campo = form.querySelector('textarea');
+  // Pregunta llegada desde la portada (?pregunta=...): se deja escrita para que el cliente la envíe.
+  var pregunta = new URLSearchParams(location.search).get('pregunta');
+  if (pregunta && campo) campo.value = pregunta.slice(0, 500);
   var zona = document.getElementById('chat-zona');
   var login = document.getElementById('chat-login');
   var quien = document.getElementById('chat-quien');

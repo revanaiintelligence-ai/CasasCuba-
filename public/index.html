@@ -44,6 +44,19 @@
     </div>
   </div>
 </section>
+<section class="bloque-app" id="pregunta-casascuba">
+  <div class="cab-sec"><h2>Pregunta a CasasCuba</h2></div>
+  <p class="peq">Escribe lo que buscas y nuestro asistente te responde con propiedades de nuestro catálogo. Puedes hacer 5 preguntas al día.</p>
+  <form class="buscar-app" action="/cliente/chat/" method="get" role="search">
+    <label class="sr" for="pq">Tu pregunta</label>
+    <input id="pq" name="pregunta" type="text" maxlength="300" autocomplete="off" placeholder="Ej.: casa de 3 habitaciones en Miramar">
+  </form>
+  <div class="pills-app">
+    <a class="pill" href="/cliente/chat/?pregunta=%C2%BFQu%C3%A9%20casas%20hay%20en%20Miramar%3F">¿Qué casas hay en Miramar?</a>
+    <a class="pill" href="/cliente/chat/?pregunta=%C2%BFTienen%20apartamentos%20en%20venta%20hasta%2050%20000%20USD%3F">Apartamentos hasta 50 000 USD</a>
+    <a class="pill" href="/cliente/chat/?pregunta=%C2%BFC%C3%B3mo%20funciona%20la%20verificaci%C3%B3n%20de%20una%20propiedad%3F">¿Cómo funciona la verificación?</a>
+  </div>
+</section>
 <section class="bloque-app" id="destacados">
   <div class="cab-sec"><h2 data-i18n="destacados">Destacados</h2><a href="/catalogo/" data-i18n="verTodo">Ver todo</a></div>
   <div class="fila-dest" id="rej-destacadas"></div>
