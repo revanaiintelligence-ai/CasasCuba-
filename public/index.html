@@ -110,7 +110,6 @@
   fetch(base+'propiedades?'+q,{headers:h}).then(function(r){return r.json()}).then(function(d){
     if(!Array.isArray(d)||!d.length){document.getElementById('dest-vacio').hidden=false;return;}
     var f0=d[0].fotos&&d[0].fotos[0];
-    if(f0){document.getElementById('hero-foto').innerHTML='<img src="'+CC.fotoUrl(E.supabaseUrl,f0.path)+'" alt="'+CC.escapeHtml(d[0].titulo)+'" fetchpriority="high">';}
     document.getElementById('rej-destacadas').innerHTML=d.map(function(p){
       var f=p.fotos&&p.fotos[0];
       var img=f?'<img src="'+CC.fotoUrl(E.supabaseUrl,f.thumb_path||f.path)+'" alt="" loading="lazy">':'<div class="dest-sin"></div>';
