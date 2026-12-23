@@ -4,7 +4,7 @@
   if (!campo) return;
   var frases = [
     'Ej.: casa de 3 habitaciones en Miramar',
-    'Ej.: apartamento en Vedado hasta 50 000 USD',
+    'Ej.: apartamento en Vedado hasta 100 000 USD',
     'Ej.: penthouse con terraza en Siboney',
     'Ej.: casa con garaje en Playa',
     'Ej.: finca o terreno cerca de La Habana',
