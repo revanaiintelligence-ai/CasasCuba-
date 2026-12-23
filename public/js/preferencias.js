@@ -35,16 +35,16 @@
 
   // ---------- Idioma (solo textos de la interfaz; el contenido sigue en español) ----------
   var IDIOMA = {
-    es: { nuevos: 'Gestión Inmobiliaria en Cuba', h1Inicio: 'CasasCuba Real Estate Propiedades Verificadas', comprarPill: 'Quiero comprar propiedad', venderPill: 'Quiero vender propiedad', destacados: 'Destacados', verTodo: 'Ver todo', prontoDest: 'Pronto verás propiedades destacadas aquí.', buscar: 'Buscar por zona o precio', favIntro: 'Propiedades que guardaste. Cuando quieras avanzar, escribe al asesor de cada una.', favVacio: 'Todavía no has guardado propiedades. Pulsa el corazón en cualquier propiedad del catálogo.', vaciar: 'Vaciar lista', filtros: 'Filtros', ordenar: 'Ordenar', todas: 'Todas las propiedades', administrador: 'Administrador', accesos: 'Accesos', inicio: 'Inicio', catalogo: 'Catálogo', favoritos: 'Favoritos', blog: 'Blog', mas: 'Más', ajustes: 'Ajustes',
+    es: { nuevos: 'Gestión Inmobiliaria en Cuba', h1Inicio: 'CasasCuba Real Estate Propiedades Verificadas', comprarPill: 'Quiero comprar propiedad', venderPill: 'Quiero vender propiedad', destacados: 'Destacados', verTodo: 'Ver todo', prontoDest: 'Pronto verá propiedades destacadas aquí.', buscar: 'Buscar por zona o precio', favIntro: 'Propiedades que guardó. Cuando quiera avanzar, escriba al asesor de cada una.', favVacio: 'Todavía no ha guardado propiedades. Pulse el corazón en cualquier propiedad del catálogo.', vaciar: 'Vaciar lista', filtros: 'Filtros', ordenar: 'Ordenar', todas: 'Todas las propiedades', administrador: 'Administrador', accesos: 'Accesos', inicio: 'Inicio', catalogo: 'Catálogo', favoritos: 'Favoritos', blog: 'Blog', mas: 'Más', ajustes: 'Ajustes',
           tema: 'Tema', claro: 'Claro', oscuro: 'Oscuro', idioma: 'Idioma', alertas: 'Alertas de precio',
-          alertasTxt: 'Te avisamos cuando haya propiedades nuevas dentro de tu rango de precio.',
+          alertasTxt: 'Le avisamos cuando haya propiedades nuevas dentro de su rango de precio.',
           vender: 'Vender mi propiedad', comprar: 'Buscar propiedad', verificacion: 'Verificación', criterio: 'Criterio inmobiliario',
           nosotros: 'Nosotros', contacto: 'Contacto', cerrar: 'Cerrar', guardados: 'Lo que guardaste',
-          sinFav: 'Todavía no has guardado propiedades. Pulsa el corazón en cualquier propiedad del catálogo.',
+          sinFav: 'Todavía no ha guardado propiedades. Pulse el corazón en cualquier propiedad del catálogo.',
           verCatalogo: 'Ver catálogo', quieroComprar: 'Quiero comprar', quieroVender: 'Quiero vender',
           buscar: 'Buscar por zona o precio', minimo: 'Precio mínimo', maximo: 'Precio máximo', moneda: 'Moneda',
           zona: 'Zona de interés (opcional)', nombre: 'Nombre (opcional)', contactoLbl: 'WhatsApp o teléfono',
-          activar: 'Activar alerta', guardado: 'Listo. Guardamos tu alerta y te contactaremos.', error: 'No pudimos guardar la alerta. Inténtalo de nuevo.' },
+          activar: 'Activar alerta', guardado: 'Listo. Guardamos su alerta y le contactaremos.', error: 'No pudimos guardar la alerta. Inténtelo de nuevo.' },
     en: { nuevos: 'Real estate management in Cuba', h1Inicio: 'CasasCuba Real Estate Verified Properties', comprarPill: 'I want to buy a property', venderPill: 'I want to sell a property', destacados: 'Featured', verTodo: 'See all', prontoDest: 'Featured properties will appear here soon.', buscar: 'Search by area or price', favIntro: 'Properties you saved. When you are ready, contact each property\'s advisor.', favVacio: 'You have not saved any properties yet. Tap the heart on any property in the catalog.', vaciar: 'Clear list', filtros: 'Filters', ordenar: 'Sort by', todas: 'All properties', administrador: 'Administrator', accesos: 'Shortcuts', inicio: 'Home', catalogo: 'Catalog', favoritos: 'Favorites', blog: 'Blog', mas: 'More', ajustes: 'Settings',
           tema: 'Theme', claro: 'Light', oscuro: 'Dark', idioma: 'Language', alertas: 'Price alerts',
           alertasTxt: 'We will let you know when new properties are listed within your price range.',
@@ -88,7 +88,7 @@
   function alertaSubmit(form) {
     var fd = new FormData(form), msg = form.querySelector('.form-aviso');
     var contacto = String(fd.get('contacto') || '').trim();
-    if (contacto.length < 5) { msg.textContent = 'Escribe un número válido (mínimo 5 caracteres).'; return; }
+    if (contacto.length < 5) { msg.textContent = 'Escriba un número válido (mínimo 5 caracteres).'; return; }
     var datos = { precio_min: fd.get('precio_min') || null, precio_max: fd.get('precio_max') || null,
                   moneda: fd.get('moneda') || 'USD', zona: String(fd.get('zona') || '').trim().slice(0, 120) || null };
     var t = IDIOMA[idioma()];
@@ -108,7 +108,7 @@
     if (!cont) return;
     var refs = FAV.lista(), t = IDIOMA[idioma()];
     var cuenta = document.getElementById('cuenta-fav'), vaciar = document.getElementById('vaciar-fav');
-    if (cuenta) cuenta.textContent = refs.length ? (refs.length === 1 ? 'Tienes 1 propiedad guardada.' : 'Tienes ' + refs.length + ' propiedades guardadas.') : '';
+    if (cuenta) cuenta.textContent = refs.length ? (refs.length === 1 ? 'Tiene 1 propiedad guardada.' : 'Tiene ' + refs.length + ' propiedades guardadas.') : '';
     if (vaciar) vaciar.hidden = !refs.length;
     if (!refs.length) { cont.innerHTML = '<p class="vacio">' + t.sinFav + '</p>'; return; }
     if (!ENV.supabaseUrl || !ENV.anonKey || !window.CC) { cont.innerHTML = ''; return; }

@@ -14,7 +14,7 @@ if ('serviceWorker' in navigator) {
     window.CC_INSTALAR = ev;
     var aviso = document.createElement('div');
     aviso.className = 'aviso-instalar';
-    aviso.innerHTML = '<p>Instala CasasCuba en tu teléfono para verla como una app.</p><div><button type="button" class="btn" id="ins-ok">Instalar</button><button type="button" class="btn btn-sec" id="ins-no">Ahora no</button></div>';
+    aviso.innerHTML = '<p>Instale CasasCuba en su teléfono para verla como una aplicación.</p><div><button type="button" class="btn" id="ins-ok">Instalar</button><button type="button" class="btn btn-sec" id="ins-no">Ahora no</button></div>';
     document.body.appendChild(aviso);
     aviso.querySelector('#ins-ok').addEventListener('click', function () { aviso.remove(); ev.prompt(); });
     aviso.querySelector('#ins-no').addEventListener('click', function () { try { localStorage.setItem(CLAVE, '1'); } catch (e) {} aviso.remove(); });

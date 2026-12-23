@@ -21,7 +21,7 @@
     function pintar(todas) {
       if (!todas.length) { caja.hidden = true; caja.innerHTML = ''; return; }
       caja.hidden = false;
-      caja.innerHTML = '<p><strong>Revisa la redacción antes de publicar:</strong></p><ul>' + todas.map(function (x) {
+      caja.innerHTML = '<p><strong>Revise la redacción antes de publicar:</strong></p><ul>' + todas.map(function (x) {
         return '<li>“' + esc(x.s.original) + '” → <strong>' + esc(x.s.sugerido) + '</strong> <span class="mini">(' + esc(x.s.motivo) + ')</span></li>';
       }).join('') + '</ul><button type="button" class="btn btn-sec" data-aplicar>Aplicar sugerencias</button>';
       caja.querySelector('[data-aplicar]').addEventListener('click', function () {

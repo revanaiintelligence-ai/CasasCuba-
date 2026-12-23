@@ -63,5 +63,5 @@
       if (!Array.isArray(datos)) throw new Error('datos');
       return cargarLeaflet().then(function (L) { dibujar(L, datos); });
     })
-    .catch(function () { vacio.hidden = false; vacio.textContent = 'No se pudo cargar el mapa ahora. Inténtalo más tarde.'; });
+    .catch(function () { vacio.hidden = false; vacio.textContent = 'No se pudo cargar el mapa ahora. Inténtelo más tarde.'; });
 })();

@@ -156,7 +156,7 @@
       $('resumen').textContent = mostradas ? 'Mostrando ' + mostradas + ' de ' + estado.total + ' propiedades' : '';
       $('b-mas').hidden = mostradas >= estado.total;
     }).catch(function () {
-      $('resumen').textContent = 'No se pudo cargar el catálogo. Revisa tu conexión e inténtalo de nuevo.';
+      $('resumen').textContent = 'No se pudo cargar el catálogo. Revise su conexión e inténtelo de nuevo.';
     }).then(function () { cargando = false; });
   }
 

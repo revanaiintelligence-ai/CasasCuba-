@@ -24,7 +24,7 @@
   }
   function textoError(datos) {
     if (datos && datos.errores) return Object.keys(datos.errores).map(function (k) { return datos.errores[k]; }).join(' ');
-    return (datos && datos.error) || 'No se pudo completar la operación. Inténtalo de nuevo.';
+    return (datos && datos.error) || 'No se pudo completar la operación. Inténtelo de nuevo.';
   }
 
   // Registro
@@ -38,7 +38,7 @@
       var m = reg.querySelector('.mensaje');
       enviar('/api/cliente/registro', leer(reg)).then(function (r) {
         if (r.ok) { location.href = '/cliente/'; } else { mostrar(m, textoError(r.datos), false); }
-      }).catch(function () { mostrar(m, 'Sin conexión. Inténtalo de nuevo.', false); });
+      }).catch(function () { mostrar(m, 'Sin conexión. Inténtelo de nuevo.', false); });
     });
     return;
   }
@@ -54,7 +54,7 @@
   var chatEnlace = document.getElementById('chat-enlace');
   function pintarConSesion(d) {
     form.hidden = true; enlace.hidden = true; salir.hidden = false; estado.hidden = false;
-    estado.textContent = 'Hola, ' + d.nombre + '. Tu código de cliente es ' + d.codigo + '.';
+    estado.textContent = 'Hola, ' + d.nombre + '. Su código de cliente es ' + d.codigo + '.';
     if (chatEnlace) chatEnlace.hidden = false;
   }
   fetch('/api/cliente/yo', { credentials: 'same-origin' }).then(function (r) {
@@ -69,7 +69,7 @@
       var m = form.querySelector('.mensaje');
       enviar('/api/cliente/entrada', leer(form)).then(function (r) {
         if (r.ok) { location.reload(); } else { mostrar(m, textoError(r.datos), false); }
-      }).catch(function () { mostrar(m, 'Sin conexión. Inténtalo de nuevo.', false); });
+      }).catch(function () { mostrar(m, 'Sin conexión. Inténtelo de nuevo.', false); });
     });
   }
   var btn = document.getElementById('btn-salir');

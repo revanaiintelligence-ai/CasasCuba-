@@ -24,11 +24,11 @@
     var boton = form.querySelector('button[type="submit"]');
     cuota.hidden = false;
     if (n <= 0) {
-      cuota.textContent = 'Ya usaste tus ' + MAX_DIA + ' preguntas de hoy. Vuelve mañana o deja tu solicitud para que CasasCuba te contacte.';
+      cuota.textContent = 'Ya usó sus ' + MAX_DIA + ' preguntas de hoy. Vuelva mañana o deje su solicitud para que CasasCuba le contacte.';
       campo.disabled = true;
       if (boton) boton.disabled = true;
     } else {
-      cuota.textContent = 'Te quedan ' + n + ' de ' + MAX_DIA + ' preguntas hoy. Escribe zona, precio y habitaciones para una respuesta más precisa.';
+      cuota.textContent = 'Le quedan ' + n + ' de ' + MAX_DIA + ' preguntas hoy. Escriba zona, precio y número de habitaciones para una respuesta más precisa.';
       campo.disabled = false;
       if (boton) boton.disabled = false;
     }
@@ -158,7 +158,7 @@
         if (!mensajes.length) {
           var vacio = document.createElement('p');
           vacio.className = 'ayuda';
-          vacio.textContent = 'Aún no hay mensajes. Escribe tu primera consulta.';
+          vacio.textContent = 'Aún no hay mensajes. Escriba su primera consulta.';
           hilo.appendChild(vacio);
           return;
         }
@@ -191,13 +191,13 @@
         if (restantes !== null) pintarCuota(restantes - 1);
       } else {
         campo.value = texto;
-        mostrarError(res.datos.error || 'No se pudo enviar. Inténtalo de nuevo.');
+        mostrarError(res.datos.error || 'No se pudo enviar. Inténtelo de nuevo.');
         if (res.status === 429) pintarCuota(0);
       }
     }).catch(function () {
       espera.remove();
       campo.value = texto;
-      mostrarError('Sin conexión. Inténtalo de nuevo.');
+      mostrarError('Sin conexión. Inténtelo de nuevo.');
     });
   });
 

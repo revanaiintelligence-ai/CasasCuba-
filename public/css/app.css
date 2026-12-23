@@ -673,3 +673,27 @@ h3 { font-family: 'Montserrat', system-ui, sans-serif; font-weight: 600; font-si
 /* ENLACE SUTIL PARA COORDINAR VISITAS EN EL CHAT */
 .chat-visitas{margin:6px 0 10px;font-size:.85rem;opacity:.85}
 .chat-visitas a{color:#25d366;text-decoration:underline}
+
+/* BARRAS Y ESPACIOS MÍNIMOS (móvil) */
+@media (max-width: 899px) {
+  body { padding-bottom: 60px; }
+  .barra-inferior { padding: 2px 0 calc(2px + env(safe-area-inset-bottom)); }
+  .barra-inferior a, .barra-inferior button { min-height: 44px; font-size: .68rem; gap: 1px; }
+  .barra-inferior svg { width: 20px; height: 20px; flex: 0 0 20px; }
+  .cab-in { min-height: 50px; padding-top: 4px; padding-bottom: 4px; }
+  .wa-flot { bottom: 70px; right: 10px; padding: 8px 12px; font-size: .8rem; }
+}
+/* Chat: ocupa casi toda la pantalla, sin barra inferior ni espacio sobrante */
+.chat-pag { padding-bottom: 0 !important; }
+.chat-pag .cab { position: sticky; top: 0; }
+.chat-pag .cab-in { min-height: 46px; padding-top: 2px; padding-bottom: 2px; }
+.chat-pag .barra-inferior { display: none !important; }
+.chat-app { height: calc(100dvh - 50px); padding: 0 10px; }
+.chat-zona { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.chat-hilo { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.chat-cab { padding: 4px 0; }
+.chat-visitas { margin: 2px 0 4px; font-size: .78rem; }
+.chat-entrada { padding: 4px 0 calc(4px + env(safe-area-inset-bottom)); gap: 6px; }
+.chat-entrada textarea { min-height: 40px; }
+.chat-entrada .btn { min-height: 40px; }
+.chat-pag .chat-flot { display: none; }

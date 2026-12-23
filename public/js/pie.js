@@ -55,7 +55,7 @@
   var a = document.createElement('a');
   a.href = '/cliente/chat/';
   a.className = 'chat-flot';
-  a.setAttribute('aria-label', 'Chatear con CasasCuba. Puedes arrastrar este botón.');
+  a.setAttribute('aria-label', 'Chatear con CasasCuba. Puede arrastrar este botón.');
   a.textContent = 'Chat';
   document.body.appendChild(a);
 

@@ -45,8 +45,8 @@
       var v = String(campo.value || '').trim();
       if (v) datos[campo.getAttribute('data-dato')] = v.slice(0, 1000);
     });
-    if (contacto.length < 5 || contacto.length > 160) return aviso(form, 'Escribe un número o un contacto válido (entre 5 y 160 caracteres).', false);
-    if (!ENV.supabaseUrl || !ENV.anonKey) return aviso(form, 'El envío no está disponible ahora mismo. Escríbenos por WhatsApp.', false);
+    if (contacto.length < 5 || contacto.length > 160) return aviso(form, 'Escriba un número o un contacto válido (entre 5 y 160 caracteres).', false);
+    if (!ENV.supabaseUrl || !ENV.anonKey) return aviso(form, 'El envío no está disponible ahora mismo. Escríbanos por WhatsApp.', false);
 
     var boton = form.querySelector('button[type="submit"]');
     boton.disabled = true;
@@ -68,9 +68,9 @@
     }).then(function (r) {
       if (!r || !r.ok) throw new Error('HTTP');
       form.reset();
-      aviso(form, 'Gracias. Recibimos tu solicitud y te responderemos por el canal que indicaste.', true);
+      aviso(form, 'Gracias. Recibimos su solicitud y le responderemos por el canal que indicó.', true);
     }).catch(function (err) {
-      var msg = 'No pudimos enviar la solicitud. Inténtalo de nuevo o escríbenos por WhatsApp.';
+      var msg = 'No pudimos enviar la solicitud. Inténtelo de nuevo o escríbanos por WhatsApp.';
       if (err && err.message === 'tipo') msg = 'Las fotos deben ser JPG, PNG o WebP.';
       if (err && err.message === 'tamano') msg = 'Cada foto debe pesar menos de 5 MB.';
       if (err && err.message === 'largo') msg = 'El mensaje es demasiado largo. Acórtalo un poco.';

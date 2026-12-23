@@ -103,9 +103,9 @@
   }
 
   cargarLeaflet().then(dibujarMapa).catch(function () {
-    el.textContent = 'No se pudo cargar el mapa. Revisa la conexión.';
+    el.textContent = 'No se pudo cargar el mapa. Revise la conexión.';
   });
   consultarCercanos().then(pintarCercanos).catch(function () {
-    out.textContent = 'No se pudieron cargar los lugares cercanos ahora. Inténtalo más tarde.';
+    out.textContent = 'No se pudieron cargar los lugares cercanos ahora. Inténtelo más tarde.';
   });
 })();
