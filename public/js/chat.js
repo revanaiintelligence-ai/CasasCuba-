@@ -45,6 +45,7 @@
 
   // Texto con **negritas** sin usar innerHTML.
   function enLinea(el, texto) {
+    texto = String(texto).replace(/`/g, '');
     var partes = String(texto).split(/\*\*(.+?)\*\*/);
     for (var i = 0; i < partes.length; i++) {
       if (!partes[i]) continue;
