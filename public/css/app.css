@@ -836,3 +836,6 @@ body.chat-pag { background: #121212; color: #f4ecd8; }
 @media (min-width: 900px) {
   .hero-app > .hero-eyebrow { text-align: left; left: 7vw; right: auto; top: 28px; }
 }
+
+/* ---- catálogo: aviso de próximas propiedades ---- */
+.proximamente { text-align: center; color: var(--oro); font-style: italic; font-weight: 600; margin: 18px 0 8px; }
