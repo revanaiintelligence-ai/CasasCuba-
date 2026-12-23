@@ -136,7 +136,7 @@
     ['#/propiedades?estado=vendido', 'Propiedades vendidas'], ['#/propiedades?estado=alquilado', 'Propiedades alquiladas'],
     ['#/propiedades?estado=retirado', 'Propiedades retiradas'], ['-'],
     ['#/ubicaciones', 'Categorías y ubicaciones'], ['#/mapa', 'Mapa y ubicación exacta'], ['#/whatsapp', 'Configuración de WhatsApp'],
-    ['#/catalogo', 'Configuración del catálogo'], ['#/estadisticas', 'Estadísticas'], ['#/uso-chat', 'Uso del chat'], ['-'],
+    ['#/catalogo', 'Configuración del catálogo'], ['#/estadisticas', 'Estadísticas'], ['#/uso-chat', 'Uso del chat'], ['#/contenido', 'Contenido del sitio'], ['-'],
     ['/admin/solicitudes/?tipo=publicar', 'Solicitudes de vendedores'], ['/admin/solicitudes/?tipo=comprar', 'Solicitudes de compradores'],
     ['/admin/solicitudes/?tipo=valoracion', 'Comentarios y valoraciones'], ['/admin/solicitudes/', 'Todas las solicitudes']
   ];
@@ -171,7 +171,7 @@
       nueva: function () { return vistaForm(null); },
       editar: function () { return vistaForm(seg[1]); },
       propiedades: function () { return vistaLista(p); },
-      ubicaciones: vistaUbicaciones, mapa: vistaMapa, whatsapp: vistaWhatsApp, catalogo: vistaCatalogo, estadisticas: vistaEstadisticas, 'uso-chat': vistaUsoChat
+      ubicaciones: vistaUbicaciones, mapa: vistaMapa, whatsapp: vistaWhatsApp, catalogo: vistaCatalogo, estadisticas: vistaEstadisticas, 'uso-chat': vistaUsoChat, contenido: vistaContenido
     };
     var f = vistas[seg[0]] || vistas.panel;
     Promise.resolve().then(f).catch(function (err) { fallo(err); vista.innerHTML = '<p class="aviso-config">No se pudo cargar esta pantalla: ' + e(err.message) + '</p>'; });
@@ -821,6 +821,144 @@
       var b = ev.target.closest('[data-del]'); if (!b) return;
       try { chk(await sb.from('ubicaciones').delete().eq('id', b.getAttribute('data-del'))); ruta(); } catch (x) { fallo(x); }
     };
+  }
+
+var BLOG_ARTICULOS = [{"ruta": "/blog/assess-home-construction-condition-before-negotiating/", "titulo": "How to Assess a Home's Construction Condition Before Negotiating"}, {"ruta": "/blog/atencion-compradores-visitas-presenciales-casascuba/", "titulo": "Cómo atendemos a compradores y organizamos las visitas"}, {"ruta": "/blog/buyer-support-property-viewings-casascuba/", "titulo": "How We Assist Buyers and Organize Property Viewings"}, {"ruta": "/blog/buying-in-playa-or-vedado-havana/", "titulo": "Buying in Playa or Vedado: Differences in Setting, Property Types and Needs"}, {"ruta": "/blog/buying-property-cuba-from-abroad-preparation/", "titulo": "Buying Property in Cuba from Abroad: Preparing Before You Travel or Negotiate"}, {"ruta": "/blog/calidad-cartera-inmobiliaria-casascuba/", "titulo": "Por qué priorizamos la calidad de la cartera inmobiliaria"}, {"ruta": "/blog/casas-en-venta-la-habana-comparar-miramar-siboney-playa-vedado/", "titulo": "Casas en venta en La Habana: cómo comparar Miramar, Siboney, Playa y Vedado"}, {"ruta": "/blog/casascuba-havana-residential-market/", "titulo": "CasasCuba and Havana's Residential Market: Our Area of Specialization"}, {"ruta": "/blog/casascuba-mercado-residencial-la-habana-especializacion/", "titulo": "CasasCuba y el mercado residencial de La Habana: nuestra especialización"}, {"ruta": "/blog/casascuba-real-estate-quienes-somos/", "titulo": "CasasCuba Real Estate: quiénes somos y qué hacemos"}, {"ruta": "/blog/casascuba-real-estate-who-we-are/", "titulo": "CasasCuba Real Estate: Who We Are and What We Do"}, {"ruta": "/blog/casascuba-role-real-estate-negotiation/", "titulo": "CasasCuba's Role in a Real Estate Negotiation"}, {"ruta": "/blog/como-captamos-y-presentamos-propiedades-casascuba/", "titulo": "Cómo captamos y presentamos propiedades en CasasCuba"}, {"ruta": "/blog/como-trabajamos-metodologia-gestion-inmobiliaria/", "titulo": "Cómo trabajamos: nuestra metodología de gestión inmobiliaria"}, {"ruta": "/blog/como-valorar-vivienda-alto-valor-la-habana-factores/", "titulo": "Cómo valorar una vivienda de alto valor en La Habana: factores que deben analizarse"}, {"ruta": "/blog/comprar-propiedad-cuba-desde-extranjero-preparacion/", "titulo": "Comprar una propiedad en Cuba desde el extranjero: preparación antes de viajar o negociar"}, {"ruta": "/blog/comprar-vivienda-playa-o-vedado-la-habana/", "titulo": "Comprar en Playa o Vedado: diferencias de entorno, tipologías y necesidades"}, {"ruta": "/blog/documentos-revisar-antes-comprar-vivienda-cuba/", "titulo": "Documentos que conviene revisar antes de comprar una vivienda en Cuba"}, {"ruta": "/blog/documents-to-review-before-buying-home-cuba/", "titulo": "Documents to Review Before Buying a Home in Cuba"}, {"ruta": "/blog/etapas-gestion-inmobiliaria-primer-contacto-compraventa/", "titulo": "Del primer contacto a la compraventa: cómo trabaja una gestión inmobiliaria organizada"}, {"ruta": "/blog/evaluar-estado-constructivo-casa-antes-negociar/", "titulo": "Cómo evaluar el estado constructivo de una casa antes de negociar"}, {"ruta": "/blog/from-first-contact-to-sale-real-estate-management/", "titulo": "From First Contact to Sale: How Organized Real Estate Management Works"}, {"ruta": "/blog/homes-for-sale-havana-miramar-siboney-playa-vedado/", "titulo": "Homes for Sale in Havana: Comparing Miramar, Siboney, Playa and Vedado"}, {"ruta": "/blog/how-casascuba-acquires-presents-properties/", "titulo": "How CasasCuba Acquires and Presents Properties"}, {"ruta": "/blog/how-we-work-real-estate-management-methodology/", "titulo": "How We Work: Our Real Estate Management Methodology"}, {"ruta": "/blog/miramar-siboney-comparar-residencia-alto-estandar/", "titulo": "Miramar y Siboney: qué comparar al buscar una residencia de alto estándar"}, {"ruta": "/blog/miramar-siboney-high-standard-home-comparison/", "titulo": "Miramar and Siboney: What to Compare When Looking for a High-Standard Home"}, {"ruta": "/blog/papel-casascuba-negociacion-inmobiliaria/", "titulo": "El papel de CasasCuba durante la negociación inmobiliaria"}, {"ruta": "/blog/preguntas-antes-visitar-propiedad-cuba/", "titulo": "Qué preguntas hacer antes de visitar una propiedad en Cuba"}, {"ruta": "/blog/preparar-presentar-propiedad-mercado-casascuba/", "titulo": "Cómo preparamos y presentamos una propiedad al mercado"}, {"ruta": "/blog/prepare-present-property-market-casascuba/", "titulo": "How We Prepare and Present a Property to the Market"}, {"ruta": "/blog/propiedades-verificadas-compromiso-informacion-clara/", "titulo": "Propiedades verificadas: nuestro compromiso con la información clara"}, {"ruta": "/blog/quality-of-casascuba-property-portfolio/", "titulo": "Why We Prioritize the Quality of Our Property Portfolio"}, {"ruta": "/blog/que-significa-propiedad-verificada-cuba-niveles/", "titulo": "Qué significa que una propiedad esté verificada: niveles y alcance de la comprobación"}, {"ruta": "/blog/questions-before-viewing-property-cuba/", "titulo": "Questions to Ask Before Viewing a Property in Cuba"}, {"ruta": "/blog/relacion-propietarios-gestion-comunicacion-seguimiento/", "titulo": "La relación con los propietarios: gestión, comunicación y seguimiento"}, {"ruta": "/blog/valuing-high-value-home-havana-factors/", "titulo": "Valuing a High-Value Home in Havana: Factors to Analyze"}, {"ruta": "/blog/verified-properties-clear-information-casascuba/", "titulo": "Verified Properties: Our Commitment to Clear Information"}, {"ruta": "/blog/what-verified-property-means-casascuba/", "titulo": "What Does a Verified Property Mean? Levels and Scope of Verification"}, {"ruta": "/blog/working-with-property-owners-casascuba/", "titulo": "Working with Property Owners: Management, Communication and Follow-Up"}];
+  // ---------------------------------------------------------------- contenido del sitio (fotos y textos)
+  async function leerSitio() {
+    var r = await sb.from('config').select('valor').eq('clave', 'sitio').maybeSingle();
+    chk(r);
+    return (r.data && r.data.valor) || {};
+  }
+  async function guardarSitio(parcial) {
+    var actual = await leerSitio();
+    var nuevo = Object.assign({}, actual, parcial);
+    chk(await sb.from('config').upsert({ clave: 'sitio', valor: nuevo, updated_at: new Date().toISOString() }));
+    return nuevo;
+  }
+  function reducirImagen(file, max) {
+    return new Promise(function (ok, bad) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var k = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { b ? ok(b) : bad(new Error('No se pudo preparar la imagen.')); }, 'image/jpeg', 0.86);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); bad(new Error('No se pudo leer la imagen.')); };
+      img.src = url;
+    });
+  }
+  async function subirFotoSitio(file, carpeta) {
+    var blob = await reducirImagen(file, 1600);
+    var ruta = 'sitio/' + carpeta + '/' + Date.now() + '.jpg';
+    chk(await sb.storage.from('fotos').upload(ruta, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false }));
+    return sb.storage.from('fotos').getPublicUrl(ruta).data.publicUrl;
+  }
+  function archivoDe(id) { var i = document.getElementById(id); return i && i.files && i.files[0] ? i.files[0] : null; }
+
+  async function vistaContenido() {
+    var s = await leerSitio();
+    var car = (s.carrusel || []).slice(0, 5);
+    while (car.length < 5) car.push({});
+    var bf = s.blog_fotos || {};
+    var opcionesArt = '<option value="">Elige un artículo</option>' + BLOG_ARTICULOS.map(function (a) {
+      return '<option value="' + e(a.ruta) + '">' + e(a.titulo) + '</option>';
+    }).join('');
+    $('#vista').innerHTML = '<h1>Contenido del sitio</h1>' +
+      '<p class="peq">Cambia fotos y textos de la portada, el carrusel del blog, Sobre nosotros y las fotos de cada artículo. Las fotos se reducen automáticamente.</p>' +
+
+      '<div class="panel-bloque"><h2>Portada</h2>' +
+      '<div class="f-linea"><div><label for="s-hero-t">Título principal</label><input id="s-hero-t" maxlength="120" value="' + e(s.hero_titulo || '') + '" placeholder="CasasCuba Real Estate Propiedades Verificadas"></div></div>' +
+      (s.hero_foto ? '<p><img src="' + e(s.hero_foto) + '" alt="" style="max-width:260px;border-radius:8px"></p>' : '') +
+      '<div class="f-linea"><div><label for="s-hero-f">Foto principal (horizontal)</label><input id="s-hero-f" type="file" accept="image/*"></div></div>' +
+      '<p><button class="btn" type="button" id="s-hero-g">Guardar portada</button></p></div>' +
+
+      '<div class="panel-bloque"><h2>Carrusel del blog (portada)</h2><p class="peq">Hasta 5 tarjetas. Si dejas una vacía no se muestra. Si no guardas ninguna, se usan los artículos de siempre.</p>' +
+      car.map(function (c, i) {
+        return '<div class="panel-sub" style="border-top:1px solid #ddd;padding-top:10px;margin-top:10px"><strong>Tarjeta ' + (i + 1) + '</strong>' +
+          '<div class="f-linea"><div><label for="c-url-' + i + '">Artículo</label><select id="c-url-' + i + '">' +
+          BLOG_ARTICULOS.map(function (a) { return '<option value="' + e(a.ruta) + '"' + (a.ruta === c.url ? ' selected' : '') + '>' + e(a.titulo) + '</option>'; }).join('').replace('<option', '<option value=""></option><option') +
+          '</select></div></div>' +
+          '<div class="f-linea"><div><label for="c-tit-' + i + '">Título en la tarjeta</label><input id="c-tit-' + i + '" maxlength="120" value="' + e(c.titulo || '') + '"></div>' +
+          '<div><label for="c-txt-' + i + '">Frase corta</label><input id="c-txt-' + i + '" maxlength="140" value="' + e(c.texto || '') + '"></div></div>' +
+          '<div class="f-linea"><div><label for="c-foto-' + i + '">Foto (opcional)</label><input id="c-foto-' + i + '" type="file" accept="image/*">' +
+          (c.foto ? '<p class="peq"><img src="' + e(c.foto) + '" alt="" style="max-width:120px;border-radius:6px"></p>' : '') + '</div></div></div>';
+      }).join('') +
+      '<p><button class="btn" type="button" id="s-car-g">Guardar carrusel</button></p></div>' +
+
+      '<div class="panel-bloque"><h2>Sobre nosotros</h2>' +
+      (s.nosotros_foto ? '<p><img src="' + e(s.nosotros_foto) + '" alt="" style="max-width:200px;border-radius:8px"></p>' : '') +
+      '<div class="f-linea"><div><label for="s-nos-f">Foto del equipo principal</label><input id="s-nos-f" type="file" accept="image/*"></div></div>' +
+      '<div class="f-linea"><div><label for="s-lic">Texto de licencia</label><textarea id="s-lic" rows="2" maxlength="400">' + e(s.licencia_texto || '') + '</textarea></div></div>' +
+      '<p><button class="btn" type="button" id="s-nos-g">Guardar Sobre nosotros</button></p></div>' +
+
+      '<div class="panel-bloque"><h2>Foto de cada artículo</h2><p class="peq">Elige un artículo, sube su foto y pulsa Guardar. La foto aparece debajo del título.</p>' +
+      '<div class="f-linea"><div><label for="b-art">Artículo</label><select id="b-art">' + opcionesArt + '</select></div>' +
+      '<div><label for="b-foto">Foto</label><input id="b-foto" type="file" accept="image/*"></div></div>' +
+      '<p><button class="btn" type="button" id="b-g">Guardar foto del artículo</button> <button class="btn btn-sec" type="button" id="b-q">Quitar foto del artículo</button></p>' +
+      '<table class="tabla" style="margin-top:12px"><thead><tr><th>Artículo</th><th>Foto</th></tr></thead><tbody>' +
+      BLOG_ARTICULOS.map(function (a) {
+        return '<tr><td>' + e(a.titulo) + '</td><td>' + (bf[a.ruta] ? '<img src="' + e(bf[a.ruta]) + '" alt="" style="width:70px;border-radius:4px">' : '<span class="peq">Sin foto</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+
+    function avisoOk(msg) { toast(msg); }
+
+    $('#s-hero-g').addEventListener('click', async function () {
+      try {
+        var cambios = { hero_titulo: $('#s-hero-t').value.trim() || null };
+        var f = archivoDe('s-hero-f');
+        if (f) cambios.hero_foto = await subirFotoSitio(f, 'portada');
+        await guardarSitio(cambios); avisoOk('Portada guardada.'); ruta();
+      } catch (x) { fallo(x); }
+    });
+
+    $('#s-car-g').addEventListener('click', async function () {
+      try {
+        var lista = [];
+        for (var i = 0; i < 5; i++) {
+          var url = $('#c-url-' + i).value;
+          if (!url) continue;
+          var item = { url: url, titulo: $('#c-tit-' + i).value.trim(), texto: $('#c-txt-' + i).value.trim() };
+          var prev = car[i] || {};
+          var f = archivoDe('c-foto-' + i);
+          item.foto = f ? await subirFotoSitio(f, 'carrusel') : (prev.foto || null);
+          lista.push(item);
+        }
+        await guardarSitio({ carrusel: lista }); avisoOk('Carrusel guardado.'); ruta();
+      } catch (x) { fallo(x); }
+    });
+
+    $('#s-nos-g').addEventListener('click', async function () {
+      try {
+        var cambios = { licencia_texto: $('#s-lic').value.trim() || null };
+        var f = archivoDe('s-nos-f');
+        if (f) cambios.nosotros_foto = await subirFotoSitio(f, 'nosotros');
+        await guardarSitio(cambios); avisoOk('Sobre nosotros guardado.'); ruta();
+      } catch (x) { fallo(x); }
+    });
+
+    $('#b-g').addEventListener('click', async function () {
+      try {
+        var ruta_art = $('#b-art').value;
+        var f = archivoDe('b-foto');
+        if (!ruta_art || !f) throw new Error('Elige el artículo y la foto.');
+        var url = await subirFotoSitio(f, 'blog');
+        var mapa = Object.assign({}, bf); mapa[ruta_art] = url;
+        await guardarSitio({ blog_fotos: mapa }); avisoOk('Foto del artículo guardada.'); ruta();
+      } catch (x) { fallo(x); }
+    });
+
+    $('#b-q').addEventListener('click', async function () {
+      try {
+        var ruta_art = $('#b-art').value;
+        if (!ruta_art) throw new Error('Elige el artículo.');
+        var mapa = Object.assign({}, bf); delete mapa[ruta_art];
+        await guardarSitio({ blog_fotos: mapa }); avisoOk('Foto quitada.'); ruta();
+      } catch (x) { fallo(x); }
+    });
   }
 
   // ---------------------------------------------------------------- WhatsApp

@@ -631,3 +631,7 @@ ul.accesos-ajustes .candado { color: var(--oro-t); flex: 0 0 16px; }
 .carrusel-res{font-size:.92rem;opacity:.85;flex:1}
 .carrusel-ver{font-size:.9rem;color:#b8922e;font-weight:600}
 @media (min-width:900px){.carrusel-tarjeta{flex-basis:300px}}
+
+/* FOTO DE ARTÍCULO DEL BLOG */
+.blog-foto{margin:16px 0}
+.blog-foto img{width:100%;height:auto;border-radius:10px;display:block}
