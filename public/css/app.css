@@ -635,3 +635,6 @@ ul.accesos-ajustes .candado { color: var(--oro-t); flex: 0 0 16px; }
 /* FOTO DE ARTÍCULO DEL BLOG */
 .blog-foto{margin:16px 0}
 .blog-foto img{width:100%;height:auto;border-radius:10px;display:block}
+
+.equipo-completo{margin:0 0 20px}
+.equipo-completo img{width:100%;height:auto;border-radius:10px;display:block}
