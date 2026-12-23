@@ -708,3 +708,11 @@ h3 { font-family: 'Montserrat', system-ui, sans-serif; font-weight: 600; font-si
 .chat-entrada textarea { min-height: 34px; max-height: 80px; height: 34px; padding: 6px 10px; font-size: .92rem; line-height: 1.25; border: 1px solid #c9a646; border-radius: 16px; background: transparent; }
 .chat-entrada .btn { min-height: 34px; height: 34px; padding: 0 14px; font-size: .85rem; line-height: 1; border-radius: 16px; background: #c9a646; color: #0b0b0b; border: 0; font-weight: 600; }
 .chat-cuota-linea { margin: 0; font-size: .7rem; }
+
+/* CHAT: dos barras finas en dorado oscuro mate con texto blanco */
+.chat-zona .chat-visitas { background: #6e5520; color: #fff; margin: 0; padding: 2px 8px; font-size: .68rem; line-height: 1.2; text-align: center; }
+.chat-zona .chat-visitas a { color: #fff; text-decoration: underline; }
+.chat-zona .chat-entrada { background: #6e5520; border-top: 0; margin: 0; padding: 2px 6px calc(2px + env(safe-area-inset-bottom)); gap: 6px; align-items: center; }
+.chat-zona .chat-entrada textarea { height: 30px; min-height: 30px; max-height: 30px; padding: 4px 10px; border: 0; border-radius: 15px; background: rgba(255,255,255,.14); color: #fff; font-size: .9rem; }
+.chat-zona .chat-entrada textarea::placeholder { color: rgba(255,255,255,.75); }
+.chat-zona .chat-entrada .btn { height: 30px; min-height: 30px; padding: 0 12px; border-radius: 15px; background: #4a3a14; color: #fff; border: 0; font-size: .8rem; }
