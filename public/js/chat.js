@@ -13,6 +13,26 @@
   var quien = document.getElementById('chat-quien');
   var error = document.getElementById('chat-error');
   var btnRefrescar = document.getElementById('chat-refrescar');
+  var cuota = document.getElementById('chat-cuota');
+  var restantes = null;
+  var MAX_DIA = 5;
+
+  // Muestra cuántas preguntas le quedan hoy al cliente; si no quedan, bloquea el envío.
+  function pintarCuota(n) {
+    if (!cuota || typeof n !== 'number') return;
+    restantes = n;
+    var boton = form.querySelector('button[type="submit"]');
+    cuota.hidden = false;
+    if (n <= 0) {
+      cuota.textContent = 'Ya usaste tus ' + MAX_DIA + ' preguntas de hoy. Vuelve mañana o deja tu solicitud para que CasasCuba te contacte.';
+      campo.disabled = true;
+      if (boton) boton.disabled = true;
+    } else {
+      cuota.textContent = 'Te quedan ' + n + ' de ' + MAX_DIA + ' preguntas hoy. Escribe zona, precio y habitaciones para una respuesta más precisa.';
+      campo.disabled = false;
+      if (boton) boton.disabled = false;
+    }
+  }
 
   function mostrarError(texto) {
     error.textContent = texto;
@@ -143,6 +163,7 @@
           return;
         }
         mensajes.forEach(function (m) { burbuja(m.rol, m.texto, m.propiedades); });
+        pintarCuota(h.restantes);
       })
       .catch(function () { mostrarError('No se pudo cargar la conversación.'); });
   }
@@ -162,14 +183,16 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mensaje: texto })
     }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (datos) { return { ok: r.ok, datos: datos }; });
+      return r.json().catch(function () { return {}; }).then(function (datos) { return { ok: r.ok, status: r.status, datos: datos }; });
     }).then(function (res) {
       espera.remove();
       if (res.ok) {
         burbuja('asistente', res.datos.respuesta, res.datos.propiedades);
+        if (restantes !== null) pintarCuota(restantes - 1);
       } else {
         campo.value = texto;
         mostrarError(res.datos.error || 'No se pudo enviar. Inténtalo de nuevo.');
+        if (res.status === 429) pintarCuota(0);
       }
     }).catch(function () {
       espera.remove();
