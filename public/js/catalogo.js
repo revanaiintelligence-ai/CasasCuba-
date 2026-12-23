@@ -12,7 +12,6 @@
     var av = $('aviso-config');
     av.hidden = false;
     av.innerHTML = '<div class="aviso-config"><strong>Falta configurar la conexión.</strong> Define <code>SUPABASE_URL</code> y <code>SUPABASE_ANON_KEY</code> en Netlify (Site configuration → Environment variables) y vuelve a desplegar. Mira el README, paso 4.</div>';
-    $('sec-destacadas').hidden = true;
     $('b-mas').hidden = true;
     return;
   }
@@ -121,8 +120,6 @@
       .some(function (k) { return !!f[k]; });
     return base || Object.keys(CC.CARACT_BOOL).some(function (k) { return !!f[k]; });
   }
-  // "Recién publicadas" solo se ve en la portada limpia, sin búsqueda ni filtros activos.
-  function actualizarRecientes(f) { $('sec-recientes').hidden = !estado.recientes || hayFiltros(f); }
 
   var cargando = false;
   function pintarChips() {
@@ -149,7 +146,6 @@
     var f = leerFiltros();
     marcarChips();
     guardarEnUrl(f);
-    actualizarRecientes(f);
     $('hint-orden').hidden = !((f.orden === 'precio_asc' || f.orden === 'precio_desc') && !f.moneda);
     var qs = CC.consultaCatalogo(f, { porPagina: POR_PAGINA, pagina: estado.pagina });
     return api('propiedades?' + qs, true).then(function (r) {
@@ -162,24 +158,6 @@
     }).catch(function () {
       $('resumen').textContent = 'No se pudo cargar el catálogo. Revisa tu conexión e inténtalo de nuevo.';
     }).then(function () { cargando = false; });
-  }
-
-  function cargarDestacadas() {
-    var q = CC.consultaCatalogo({ destacada: true }, { porPagina: 6 });
-    return api('propiedades?' + q).then(function (r) {
-      if (!r.datos.length) return;
-      $('rej-destacadas').innerHTML = r.datos.map(tarjeta).join('');
-      $('sec-destacadas').hidden = false;
-    }).catch(function () {});
-  }
-
-  function cargarRecientes() {
-    var q = CC.consultaCatalogo({}, { porPagina: 6 });
-    return api('propiedades?' + q).then(function (r) {
-      estado.recientes = r.datos.length;
-      $('rej-recientes').innerHTML = r.datos.map(tarjeta).join('');
-      actualizarRecientes(leerFiltros());
-    }).catch(function () {});
   }
 
   function cargarConfig() {
@@ -231,8 +209,6 @@
     $('b-mas').addEventListener('click', function () { estado.pagina++; buscar(false); });
 
     cargarUbicaciones().then(function () { cargarDesdeUrl(); return buscar(true); });
-    cargarDestacadas();
-    cargarRecientes();
     cargarConfig();
   }
   init();

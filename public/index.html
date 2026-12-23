@@ -11,11 +11,17 @@
 <meta property="og:title" content="CasasCuba Real Estate | Gestión inmobiliaria en Cuba">
 <meta property="og:description" content="Gestión inmobiliaria residencial en La Habana. Captación de propiedades, acompañamiento a compradores y niveles transparentes de verificación.">
 <link rel="canonical" href="https://casascuba.cubacasas911.workers.dev/">
+<meta property="og:url" content="https://casascuba.cubacasas911.workers.dev/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="CasasCuba Real Estate | Gestión inmobiliaria en Cuba">
+<meta name="twitter:description" content="Gestión inmobiliaria residencial en La Habana. Captación de propiedades, acompañamiento a compradores y niveles transparentes de verificación.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"CasasCuba Real Estate","url":"https://casascuba.cubacasas911.workers.dev/","inLanguage":"es"},{"@type":"RealEstateAgent","name":"CasasCuba Real Estate","url":"https://casascuba.cubacasas911.workers.dev/","slogan":"Propiedades verificadas. Gestión profesional.","areaServed":{"@type":"Country","name":"Cuba"},"telephone":"+53 55661906"}]}</script>
 <link rel="icon" type="image/png" href="/img/icono-192.png">
 <link rel="apple-touch-icon" href="/img/icono-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/css/app.css">
 <script src="/js/pwa.js" defer></script>
+<script src="/js/mapa-inicio.js" defer></script>
 </head>
 <body>
 <header class="cab"><div class="contenedor cab-in"><a class="marca" href="/" aria-label="CasasCuba Real Estate – inicio"><img class="logo" src="/img/logo.png" alt="" width="106" height="52" onerror="this.remove()"><span class="marca-texto">CasasCuba <em>Real Estate</em></span></a><div class="cab-acc"><a class="btn-ico" href="/favoritos/" aria-label="Favoritos"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.6-7.5 10-7.5 10z"/></svg></a><button class="btn-ico" type="button" data-abre="ajustes" aria-expanded="false" aria-controls="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div></header>
@@ -39,6 +45,12 @@
   <div class="cab-sec"><h2 data-i18n="destacados">Destacados</h2><a href="/catalogo/" data-i18n="verTodo">Ver todo</a></div>
   <div class="fila-dest" id="rej-destacadas"></div>
   <p class="vacio" id="dest-vacio" hidden data-i18n="prontoDest">Pronto verás propiedades destacadas aquí.</p>
+</section>
+<section class="bloque-app" id="mapa-inicio">
+  <div class="cab-sec"><h2>Propiedades en el mapa</h2></div>
+  <p class="peq">Cada círculo muestra una zona aproximada de 300 m. La ubicación exacta solo se comparte en privado.</p>
+  <div id="mapa-todas" style="height:360px;border-radius:8px;position:relative;z-index:0"></div>
+  <p class="peq" id="mapa-vacio" hidden>Todavía no hay propiedades marcadas en el mapa.</p>
 </section>
 </main>
 <footer class="pie"><div class="contenedor"><p class="marca-pie">CASASCUBA REAL ESTATE</p><p>Gestión inmobiliaria residencial · Cuba</p><p>WhatsApp: <a href="https://wa.me/5355661906" target="_blank" rel="noopener">+53 55661906</a> · <a href="https://wa.me/5350153709" target="_blank" rel="noopener">+53 50153709</a></p><p>© CasasCuba</p></div><section class="pie-app" aria-label="Aplicación y opiniones">
