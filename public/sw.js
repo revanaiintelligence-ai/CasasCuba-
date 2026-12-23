@@ -1,6 +1,6 @@
 // Service worker de CasasCuba: guarda la interfaz para abrirla con poca o nula conexión.
 // Los datos de propiedades vienen de Supabase (otro origen) y NO se guardan aquí.
-const VERSION = 'casascuba-v22';
+const VERSION = 'casascuba-v35';
 const SHELL = ['/', '/css/app.css', '/js/shared.js', '/js/catalogo.js', '/js/pwa.js', '/img/icono-192.png', '/img/logo.png'];
 
 self.addEventListener('install', (e) => {
@@ -35,11 +35,11 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Estáticos: primero la copia guardada y luego la red.
+  // Estáticos (CSS, JS, imágenes): primero la red para ver los cambios al momento; sin conexión, la copia guardada.
   e.respondWith(
-    caches.match(req).then((cached) => cached || fetch(req).then((res) => {
+    fetch(req).then((res) => {
       if (res.ok && res.type === 'basic') caches.open(VERSION).then((c) => c.put(req, res.clone()));
       return res;
-    }))
+    }).catch(() => caches.match(req))
   );
 });

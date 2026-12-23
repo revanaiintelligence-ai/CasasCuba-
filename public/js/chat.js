@@ -223,4 +223,36 @@
       }
     })
     .catch(function () { login.hidden = false; });
+
+  // Icono de WhatsApp flotante: se puede mover por la pantalla y recuerda su posición.
+  var wa = document.getElementById('wa-movil');
+  if (wa) {
+    try {
+      var guardada = JSON.parse(localStorage.getItem('cc-wa-pos'));
+      if (guardada && typeof guardada.x === 'number') { wa.style.left = guardada.x + 'px'; wa.style.top = guardada.y + 'px'; wa.style.right = 'auto'; wa.style.bottom = 'auto'; }
+    } catch (x) { /* sin posición guardada */ }
+    var arrastre = null, movido = false;
+    wa.addEventListener('pointerdown', function (ev) {
+      var r = wa.getBoundingClientRect();
+      arrastre = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, x: ev.clientX, y: ev.clientY };
+      movido = false;
+      wa.setPointerCapture && wa.setPointerCapture(ev.pointerId);
+    });
+    wa.addEventListener('pointermove', function (ev) {
+      if (!arrastre) return;
+      if (Math.abs(ev.clientX - arrastre.x) + Math.abs(ev.clientY - arrastre.y) > 6) movido = true;
+      if (!movido) return;
+      var w = wa.offsetWidth, h = wa.offsetHeight;
+      var nx = Math.min(Math.max(0, ev.clientX - arrastre.dx), window.innerWidth - w);
+      var ny = Math.min(Math.max(0, ev.clientY - arrastre.dy), window.innerHeight - h);
+      wa.style.left = nx + 'px'; wa.style.top = ny + 'px'; wa.style.right = 'auto'; wa.style.bottom = 'auto';
+    });
+    wa.addEventListener('pointerup', function () {
+      if (movido) {
+        try { localStorage.setItem('cc-wa-pos', JSON.stringify({ x: parseFloat(wa.style.left), y: parseFloat(wa.style.top) })); } catch (x) {}
+      }
+      arrastre = null;
+    });
+    wa.addEventListener('click', function (ev) { if (movido) { ev.preventDefault(); movido = false; } });
+  }
 })();
