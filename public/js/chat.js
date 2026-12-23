@@ -28,7 +28,7 @@
       campo.disabled = true;
       if (boton) boton.disabled = true;
     } else {
-      cuota.textContent = 'Le quedan ' + n + ' de ' + MAX_DIA + ' preguntas hoy. Escriba zona, precio y número de habitaciones para una respuesta más precisa.';
+      cuota.textContent = 'Le quedan ' + n + ' de ' + MAX_DIA + ' preguntas hoy.';
       campo.disabled = false;
       if (boton) boton.disabled = false;
     }
