@@ -638,3 +638,8 @@ ul.accesos-ajustes .candado { color: var(--oro-t); flex: 0 0 16px; }
 
 .equipo-completo{margin:0 0 20px}
 .equipo-completo img{width:100%;height:auto;border-radius:10px;display:block}
+
+/* PANTALLA DE ARRANQUE (GIF) */
+.arranque{position:fixed;inset:0;z-index:9999;background:#0b0b0b;display:flex;align-items:center;justify-content:center;transition:opacity .4s ease}
+.arranque img{width:min(70vw,320px);height:auto}
+.arranque.salir{opacity:0;pointer-events:none}
