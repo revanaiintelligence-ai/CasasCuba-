@@ -643,3 +643,13 @@ ul.accesos-ajustes .candado { color: var(--oro-t); flex: 0 0 16px; }
 .arranque{position:fixed;inset:0;z-index:9999;background:#0b0b0b;display:flex;align-items:center;justify-content:center;transition:opacity .4s ease}
 .arranque img{width:min(70vw,320px);height:auto}
 .arranque.salir{opacity:0;pointer-events:none}
+
+/* TIPOGRAFÍA GENERAL: títulos sobrios y legibles en todo el sitio */
+h1, h2, h3 { font-family: 'Montserrat', system-ui, sans-serif; font-weight: 600; letter-spacing: .01em; line-height: 1.25; }
+h2 { font-size: clamp(1.1rem, 3vw, 1.35rem); }
+.pagina h1, .articulo h1, .bloque h1, .titulo-app h1, .sol-cab h1 { font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 600; line-height: 1.2; letter-spacing: .005em; }
+.eyebrow { font-size: .78rem; letter-spacing: .14em; font-weight: 600; }
+/* Portada: título principal más discreto, en una sola línea en pantallas medianas y grandes */
+.hero-txt h1 { font-size: clamp(1.2rem, 2.6vw, 1.7rem); font-weight: 600; line-height: 1.25; letter-spacing: .01em; text-wrap: balance; margin: 0 0 14px; }
+@media (min-width: 600px) { .hero-txt h1 { white-space: nowrap; } }
+.cab-sec h2 { font-size: clamp(1.1rem, 3vw, 1.3rem); font-weight: 600; }
