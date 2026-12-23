@@ -40,6 +40,11 @@ export default {
     let res;
 
     const m = /^\/(p|propiedad)\/([^/]+)\/?$/.exec(path);
+    if (m && path.endsWith('/')) {
+      // Una sola dirección por ficha: /p/CC-0001/ redirige a /p/CC-0001.
+      url.pathname = path.replace(/\/+$/, '');
+      return new Response(null, { status: 301, headers: { Location: url.toString() } });
+    }
     if (m) res = await ficha(request, { params: { ref: m[2] } });
     else if (path === '/sitemap.xml') res = await sitemap(request);
     else if (path === '/robots.txt') res = await robots(request);
