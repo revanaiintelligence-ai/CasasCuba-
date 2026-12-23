@@ -663,3 +663,9 @@ h3 { font-family: 'Montserrat', system-ui, sans-serif; font-weight: 600; font-si
 .hero-txt h1 { font-size: clamp(2rem, 5.6vw, 3rem); font-weight: 400; line-height: 1.1; letter-spacing: .01em; }
 .cab-sec h2 { font-family: 'Pinyon Script', cursive; font-size: clamp(1.9rem, 4.8vw, 2.4rem); font-weight: 400; }
 .eyebrow { font-family: 'Montserrat', system-ui, sans-serif; }
+
+/* CONTACTO DE AGENTES EN EL CHAT */
+.chat-agentes{margin:10px 0 12px;padding:12px;border:1px solid var(--linea,#e5dcc3);border-radius:12px}
+.chat-agentes-tit{margin:0 0 10px;font-weight:600}
+.chat-agentes-btns{display:flex;flex-wrap:wrap;gap:10px}
+.chat-agentes-btns .btn{flex:1 1 150px;text-align:center}
