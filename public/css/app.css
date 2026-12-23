@@ -738,3 +738,10 @@ body.chat-pag { background: #121212; color: #f4ecd8; }
 .chat-entrada .chat-enviar { width: 30px; height: 30px; background: #fff; color: #6e5520; }
 .chat-zona .chat-entrada .chat-enviar:disabled { opacity: .4; }
 .chat-cuota-linea[hidden] { display: none; }
+
+/* CHAT: barra superior arriba del todo, iconos más grandes */
+.chat-zona { display: flex; flex-direction: column; }
+.chat-barra-sup { order: -1; position: sticky; top: 0; z-index: 5; height: 34px; }
+.chat-ico { width: 30px; height: 30px; }
+.chat-ico svg { width: 18px; height: 18px; }
+.chat-ico.chat-wa svg { width: 22px; height: 22px; }
