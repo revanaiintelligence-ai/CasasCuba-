@@ -49,7 +49,7 @@
     datos.forEach(function (p) {
       var la = Number(p.lat_aprox), lo = Number(p.lng_aprox);
       if (!isFinite(la) || !isFinite(lo)) return;
-      L.circle([la, lo], { radius: RADIO, color: '#c9a646', weight: 2, fillOpacity: 0.2 }).addTo(mapa).bindPopup(ficha(p));
+      L.circle([la, lo], { radius: RADIO, color: '#1e63c7', weight: 2, fillColor: '#1e63c7', fillOpacity: 0.35 }).addTo(mapa).bindPopup(ficha(p));
       puntos.push([la, lo]);
     });
     if (!puntos.length) { vacio.hidden = false; return; }
