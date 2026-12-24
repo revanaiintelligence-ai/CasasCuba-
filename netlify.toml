@@ -1,11 +1,6 @@
 # CasasCuba – Catálogo Inmobiliario · configuración de Netlify
-# Sitio antiguo de Netlify: todo se redirige (301) a la aplicación en Cloudflare para que Google transfiera las páginas.
-# El panel de administración se queda en Netlify (no se redirige).
-[[redirects]]
-  from = "/admin/*"
-  to = "/admin/:splat"
-  status = 200
-
+# Sitio antiguo de Netlify: todo el flujo (portada, catálogo, fichas, blog, panel e iconos) se redirige (301)
+# a la aplicación en Cloudflare para que Google transfiera las páginas.
 [[redirects]]
   from = "/*"
   to = "https://casascuba.cubacasas911.workers.dev/:splat"
