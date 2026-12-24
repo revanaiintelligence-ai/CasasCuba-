@@ -39,6 +39,11 @@ export default {
     const path = url.pathname;
     let res;
 
+    // Sesión de cliente: no puede entrar al panel de administración ni a sus solicitudes.
+    if ((path === '/admin' || path.startsWith('/admin/')) && /(?:^|;\s*)cc_cliente=/.test(request.headers.get('cookie') || '')) {
+      return new Response('<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Acceso denegado</title><body style="font-family:sans-serif;background:#121212;color:#f4f1ea;padding:24px"><h1>Acceso denegado</h1><p>Esta página es solo para el administrador de CasasCuba.</p><p><a style="color:#c9a646" href="/">Volver a la portada</a></p></body></html>', { status: 403, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
+    }
+
     const m = /^\/(p|propiedad)\/([^/]+)\/?$/.exec(path);
     if (m && path.endsWith('/')) {
       // Una sola dirección por ficha: /p/CC-0001/ redirige a /p/CC-0001.
