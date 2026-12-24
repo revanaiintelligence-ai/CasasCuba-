@@ -51,7 +51,7 @@
   }
 
   function dibujar(L, datos) {
-    var mapa = L.map(el, { scrollWheelZoom: false }).setView([21.5, -79.5], 7);
+    var mapa = L.map(el, { scrollWheelZoom: false, maxZoom: 17 }).setView([21.5, -79.5], 7);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa);
     var puntos = [];
     var marcas = [];
@@ -63,7 +63,7 @@
       var foto = url ? L.marker([la, lo], {
         icon: L.divIcon({ className: 'mapa-foto', html: '<img src="' + url.replace(/"/g, '&quot;') + '" alt="">', iconSize: [96, 72], iconAnchor: [48, 36] })
       }).bindPopup(ficha(p)) : null;
-      circulo.addTo(mapa);
+      circulo.addTo(mapa); // el círculo siempre queda: muestra la zona aproximada, no el punto exacto
       marcas.push({ circulo: circulo, foto: foto });
       puntos.push([la, lo]);
     });
@@ -76,14 +76,14 @@
     };
     aviso.addTo(mapa);
     var avisoEl = null;
-    // Alejado: círculos. Acercado: foto de cada propiedad.
+    // Alejado: solo círculos. Acercado: la foto de cada propiedad, sobre el círculo.
     function ajustarZoom() {
       var cerca = mapa.getZoom() >= ZOOM_FOTO;
       if (!avisoEl) avisoEl = document.querySelector('#mapa-todas .mapa-aviso');
       if (avisoEl) avisoEl.hidden = cerca;
       marcas.forEach(function (m) {
-        if (cerca && m.foto) { if (mapa.hasLayer(m.circulo)) mapa.removeLayer(m.circulo); if (!mapa.hasLayer(m.foto)) m.foto.addTo(mapa); }
-        else { if (m.foto && mapa.hasLayer(m.foto)) mapa.removeLayer(m.foto); if (!mapa.hasLayer(m.circulo)) m.circulo.addTo(mapa); }
+        if (cerca && m.foto) { if (!mapa.hasLayer(m.foto)) m.foto.addTo(mapa); }
+        else if (m.foto && mapa.hasLayer(m.foto)) mapa.removeLayer(m.foto);
       });
     }
     mapa.on('zoomend', ajustarZoom);
