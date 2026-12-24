@@ -469,6 +469,7 @@
     return '<div><label for="f-' + id + '">' + e(label) + (o.req ? ' *' : '') + '</label><input id="f-' + id + '" type="' + t + '" value="' + e(val == null ? '' : val) + '"' +
       (o.list ? ' list="' + o.list + '"' : '') + (t === 'number' ? ' min="0" step="any" inputmode="decimal"' : '') + (o.ph ? ' placeholder="' + e(o.ph) + '"' : '') + (o.req ? ' required' : '') + '>' + (o.ayuda ? '<p class="ayuda">' + e(o.ayuda) + '</p>' : '') + '</div>';
   }
+  function lista(arr) { return arr.reduce(function (o, v) { o[v] = v; return o; }, {}); }
   function chkf(id, label, val) { return '<label class="chk"><input type="checkbox" id="f-' + id + '"' + (val ? ' checked' : '') + '> ' + e(label) + '</label>'; }
 
   async function vistaForm(id) {
@@ -519,6 +520,17 @@
         Object.keys(CC.CARACT_TEXTO).map(function (k) { return fld(k, CC.CARACT_TEXTO[k], p[k], { ph: k === 'agua' ? 'Ej.: acueducto + cisterna' : '' }); }).join('') +
         fld('otras_caracteristicas', 'Otras características', (p.otras_caracteristicas || []).join('\n'), { tipo: 'textarea', filas: 3, ayuda: 'Una por línea.' }) +
       '</div></details>' +
+      '<details class="form-sec" id="sec-construccion"><summary>5. Construcción y clasificación</summary><div class="form-cuerpo">' +
+        '<div id="w-biplanta"><label for="f-biplanta_nivel">Biplanta: nivel que se ofrece</label><select id="f-biplanta_nivel">' + opts(CC.BIPLANTA_NIVEL, p.biplanta_nivel, 'Sin especificar') + '</select></div>' +
+        '<div id="w-destino"><label for="f-destino_edificio">Destino del edificio *</label><select id="f-destino_edificio">' + opts(CC.DESTINO_EDIFICIO, p.destino_edificio, 'Sin especificar') + '</select></div>' +
+        fld('unidades_edificio', 'Número de apartamentos o unidades del edificio', p.unidades_edificio, { tipo: 'number', ancho: false }) +
+        fld('anio_construccion', 'Año de construcción', p.anio_construccion, { tipo: 'number', ph: 'Ej.: 1958', ancho: false }) +
+        '<div><label for="f-anio_construccion_tipo">Precisión del año de construcción</label><select id="f-anio_construccion_tipo">' + opts(CC.ANIO_TIPO, p.anio_construccion_tipo, 'Sin especificar') + '</select><p class="ayuda">Si no se conoce el año, elija «Año desconocido». No se deduce automáticamente.</p></div>' +
+        fld('anio_remodelacion', 'Año de última remodelación', p.anio_remodelacion, { tipo: 'number', ph: 'Ej.: 2019', ancho: false }) +
+        '<div><label for="f-estilo_arquitectonico">Estilo arquitectónico</label><select id="f-estilo_arquitectonico">' + opts(lista(CC.ESTILOS), p.estilo_arquitectonico, 'Sin especificar') + '</select></div>' +
+        '<div><label for="f-calidad_constructiva">Calidad constructiva</label><select id="f-calidad_constructiva">' + opts(CC.CALIDAD, p.calidad_constructiva, 'Sin especificar') + '</select></div>' +
+        '<div class="ancho"><label for="f-estado_conservacion">Estado de conservación</label><select id="f-estado_conservacion">' + opts(lista(CC.CONSERVACION), p.estado_conservacion, 'Sin especificar') + '</select></div>' +
+      '</div></details>' +
       '<details class="form-sec"><summary>5. Descripción</summary><div class="form-cuerpo"><p class="ayuda ancho" style="margin:0">Todo lo que escribas en este apartado se muestra en la ficha pública.</p>' +
         fld('descripcion', 'Descripción completa', p.descripcion, { tipo: 'textarea', filas: 7 }) +
         fld('caracteristicas_principales', 'Características principales', p.caracteristicas_principales, { tipo: 'textarea', filas: 3 }) +
@@ -549,6 +561,14 @@
     $('#b-copiar-desc').addEventListener('click', function () { var d = $('#f-descripcion').value.trim(); copiarConAviso(d || $('#f-titulo').value, 'Descripción copiada.'); });
     if (id) $('#b-copiar-enlace').addEventListener('click', function () { copiarConAviso(enlaceDe(FORM.ref), 'Enlace copiado: ' + enlaceDe(FORM.ref)); });
     $('#f-prop').addEventListener('submit', function (ev) { ev.preventDefault(); });
+    function ajustarTipoConstruccion() {
+      var t = $('#f-tipo').value;
+      $('#w-biplanta').hidden = t !== 'biplanta';
+      $('#w-destino').hidden = t !== 'edificio';
+      $('#f-unidades_edificio').closest('div').hidden = t !== 'edificio';
+    }
+    $('#f-tipo').addEventListener('change', ajustarTipoConstruccion);
+    ajustarTipoConstruccion();
   }
 
   function pintarFotos() {
@@ -606,6 +626,25 @@
       if (['habitaciones', 'banos', 'plantas'].indexOf(k) > -1 && n !== null) n = Math.round(n);
       o[k] = n;
     });
+    var anioMax = new Date().getFullYear() + 1;
+    [['anio_construccion', 'año de construcción'], ['anio_remodelacion', 'año de remodelación']].forEach(function (c) {
+      var n = numOrNull(V(c[0]));
+      if (n !== null && (isNaN(n) || Math.round(n) !== n || n < 1500 || n > anioMax)) { errs.push('Revisa el ' + c[1] + ' (entre 1500 y ' + anioMax + ').'); n = null; }
+      o[c[0]] = n;
+    });
+    o.anio_construccion_tipo = V('anio_construccion_tipo') || null;
+    if (o.anio_construccion_tipo === 'desconocido') o.anio_construccion = null;
+    o.estilo_arquitectonico = V('estilo_arquitectonico') || null;
+    o.calidad_constructiva = V('calidad_constructiva') || null;
+    o.estado_conservacion = V('estado_conservacion') || null;
+    o.biplanta_nivel = o.tipo === 'biplanta' ? (V('biplanta_nivel') || null) : null;
+    o.destino_edificio = o.tipo === 'edificio' ? (V('destino_edificio') || null) : null;
+    if (o.tipo === 'edificio') {
+      var un = numOrNull(V('unidades_edificio'));
+      if (un !== null && (isNaN(un) || un < 0 || Math.round(un) !== un)) { errs.push('El número de unidades del edificio no es válido.'); un = null; }
+      o.unidades_edificio = un;
+    } else o.unidades_edificio = null;
+    if (o.tipo === 'edificio' && !o.destino_edificio) errs.push('Elija el destino del edificio.');
     o.moneda = V('moneda') || null;
     if (o.precio != null && !o.moneda) errs.push('Elige la moneda del precio.');
     o.negociable = $('#f-negociable').checked;

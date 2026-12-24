@@ -5,7 +5,21 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var TIPOS = { casa: 'Casa', apartamento: 'Apartamento', penthouse: 'Penthouse', terreno: 'Terreno', local: 'Local comercial', finca: 'Finca', otro: 'Otro' };
+  var TIPOS = {
+    casa: 'Casa', casa_semi: 'Casa semiindependiente', biplanta: 'Biplanta', apartamento: 'Apartamento', penthouse: 'Penthouse',
+    duplex: 'Dúplex', villa: 'Villa', mansion: 'Mansión o residencia de lujo', edificio: 'Edificio', terreno: 'Terreno',
+    local: 'Local comercial', oficina: 'Oficina', hostal: 'Hostal o alojamiento', finca: 'Finca', otro: 'Otro'
+  };
+  var BIPLANTA_NIVEL = { bajos: 'Bajos de biplanta', altos: 'Altos de biplanta', completa: 'Biplanta completa' };
+  var ANIO_TIPO = { exacto: 'Año exacto conocido', aproximado: 'Año aproximado', desconocido: 'Año desconocido' };
+  var CALIDAD = { estandar: 'Estándar', media: 'Media', alta: 'Alta', premium: 'Premium' };
+  var DESTINO_EDIFICIO = {
+    residencial: 'Edificio residencial', no_residencial: 'Edificio no residencial', mixto: 'Edificio de uso mixto',
+    oficinas: 'Edificio de oficinas', comercial: 'Edificio comercial', industrial: 'Edificio industrial',
+    alojamiento: 'Edificio de alojamiento', otro: 'Otro'
+  };
+  var ESTILOS = ['Colonial', 'Republicano', 'Tradicional cubano', 'Clásico', 'Moderno', 'Contemporáneo', 'Minimalista', 'Ecléctico', 'Art déco', 'Neoclásico', 'Industrial', 'Mediterráneo', 'Otro'];
+  var CONSERVACION = ['Obra nueva', 'Recién construida', 'Recién remodelada', 'Remodelada integralmente', 'Remodelada parcialmente', 'Excelente estado', 'Buen estado', 'Habitable', 'Necesita reparaciones', 'Necesita remodelación integral'];
   var OPERACIONES = { venta: 'Venta', alquiler: 'Alquiler' };
   var ESTADOS = {
     borrador: 'Borrador', pendiente: 'Pendiente de publicación', publicado: 'Publicado',
@@ -185,7 +199,7 @@
   }
 
   return {
-    TIPOS: TIPOS, OPERACIONES: OPERACIONES, ESTADOS: ESTADOS, ESTADOS_PUBLICOS: ESTADOS_PUBLICOS,
+    TIPOS: TIPOS, BIPLANTA_NIVEL: BIPLANTA_NIVEL, ANIO_TIPO: ANIO_TIPO, CALIDAD: CALIDAD, DESTINO_EDIFICIO: DESTINO_EDIFICIO, ESTILOS: ESTILOS, CONSERVACION: CONSERVACION, OPERACIONES: OPERACIONES, ESTADOS: ESTADOS, ESTADOS_PUBLICOS: ESTADOS_PUBLICOS,
     ESTADOS_CATALOGO: ESTADOS_CATALOGO, MONEDAS: MONEDAS, VERIFICACION: VERIFICACION,
     CARACT_BOOL: CARACT_BOOL, CARACT_TEXTO: CARACT_TEXTO,
     MENSAJE_POR_DEFECTO: MENSAJE_POR_DEFECTO, CONFIG_POR_DEFECTO: CONFIG_POR_DEFECTO,
