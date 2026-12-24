@@ -845,3 +845,9 @@ body.chat-pag { background: #121212; color: #f4ecd8; }
 .mapa-foto img { width: 96px; height: 72px; object-fit: cover; border-radius: 8px; border: 2px solid #1e63c7; box-shadow: 0 2px 8px rgba(0,0,0,.35); display: block; }
 .mapa-aviso { background: rgba(255,255,255,.92); color: #171511; font-size: .8rem; font-weight: 600; padding: 4px 8px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.25); border: 1px solid #c9a646; }
 :root[data-tema="oscuro"] .mapa-aviso { background: rgba(18,18,18,.9); color: #f4f1ea; }
+
+/* ---- cuenta de cliente: ojo para ver la palabra clave ---- */
+.clave-envoltura { position: relative; display: block; }
+.clave-envoltura input { width: 100%; padding-right: 44px; box-sizing: border-box; }
+.clave-ojo { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: transparent; border: 0; color: var(--oro); padding: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; }
+.clave-ojo:focus-visible { outline: 2px solid var(--oro); border-radius: 6px; }
