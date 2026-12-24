@@ -8,11 +8,12 @@
   if (!el || !E.supabaseUrl || !E.anonKey) return;
   var CC = window.CC;
   var RADIO = 300;
+  var ZOOM_FOTO = 16; // a partir de este zoom se ve la foto en lugar del círculo
 
   var base = E.supabaseUrl.replace(/\/+$/, '') + '/rest/v1/';
   var h = { apikey: E.anonKey, Accept: 'application/json' };
   if (String(E.anonKey).indexOf('eyJ') === 0) h.Authorization = 'Bearer ' + E.anonKey;
-  var q = 'select=referencia,titulo,municipio,zona,precio,moneda,lat_aprox,lng_aprox' +
+  var q = 'select=referencia,titulo,municipio,zona,precio,moneda,lat_aprox,lng_aprox,fotos(path,thumb_path,principal,orden)' +
     '&estado=in.(publicado,reservado)&lat_aprox=not.is.null&lng_aprox=not.is.null&limit=200';
 
   function cargarLeaflet() {
@@ -42,19 +43,43 @@
     return box;
   }
 
+  // Foto principal de la propiedad (la marcada como principal, o la primera por orden).
+  function fotoPrincipal(p) {
+    var f = (p.fotos || []).slice().sort(function (a, b) { return (a.orden || 0) - (b.orden || 0); });
+    var principal = f.filter(function (x) { return x.principal; })[0] || f[0];
+    return principal && CC && CC.fotoUrl ? CC.fotoUrl(E.supabaseUrl, principal.thumb_path || principal.path) : null;
+  }
+
   function dibujar(L, datos) {
     var mapa = L.map(el, { scrollWheelZoom: false }).setView([21.5, -79.5], 7);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa);
     var puntos = [];
+    var marcas = [];
     datos.forEach(function (p) {
       var la = Number(p.lat_aprox), lo = Number(p.lng_aprox);
       if (!isFinite(la) || !isFinite(lo)) return;
-      L.circle([la, lo], { radius: RADIO, color: '#1e63c7', weight: 2, fillColor: '#1e63c7', fillOpacity: 0.35 }).addTo(mapa).bindPopup(ficha(p));
+      var circulo = L.circle([la, lo], { radius: RADIO, color: '#1e63c7', weight: 2, fillColor: '#1e63c7', fillOpacity: 0.35 }).bindPopup(ficha(p));
+      var url = fotoPrincipal(p);
+      var foto = url ? L.marker([la, lo], {
+        icon: L.divIcon({ className: 'mapa-foto', html: '<img src="' + url.replace(/"/g, '&quot;') + '" alt="">', iconSize: [96, 72], iconAnchor: [48, 36] })
+      }).bindPopup(ficha(p)) : null;
+      circulo.addTo(mapa);
+      marcas.push({ circulo: circulo, foto: foto });
       puntos.push([la, lo]);
     });
+    // Alejado: círculos. Acercado: foto de cada propiedad.
+    function ajustarZoom() {
+      var cerca = mapa.getZoom() >= ZOOM_FOTO;
+      marcas.forEach(function (m) {
+        if (cerca && m.foto) { if (mapa.hasLayer(m.circulo)) mapa.removeLayer(m.circulo); if (!mapa.hasLayer(m.foto)) m.foto.addTo(mapa); }
+        else { if (m.foto && mapa.hasLayer(m.foto)) mapa.removeLayer(m.foto); if (!mapa.hasLayer(m.circulo)) m.circulo.addTo(mapa); }
+      });
+    }
+    mapa.on('zoomend', ajustarZoom);
     if (!puntos.length) { vacio.hidden = false; return; }
     if (puntos.length === 1) mapa.setView(puntos[0], 15);
     else mapa.fitBounds(puntos, { padding: [30, 30] });
+    ajustarZoom();
   }
 
   fetch(base + 'propiedades?' + q, { headers: h })

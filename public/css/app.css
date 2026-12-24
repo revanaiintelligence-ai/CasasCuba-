@@ -839,3 +839,7 @@ body.chat-pag { background: #121212; color: #f4ecd8; }
 
 /* ---- catálogo: aviso de próximas propiedades ---- */
 .proximamente { text-align: center; color: var(--oro); font-style: italic; font-weight: 600; margin: 18px 0 8px; }
+
+/* ---- mapa de portada: foto de la propiedad al acercarse ---- */
+.mapa-foto { background: none; border: 0; }
+.mapa-foto img { width: 96px; height: 72px; object-fit: cover; border-radius: 8px; border: 2px solid #1e63c7; box-shadow: 0 2px 8px rgba(0,0,0,.35); display: block; }
