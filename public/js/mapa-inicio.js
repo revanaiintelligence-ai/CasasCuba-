@@ -8,7 +8,7 @@
   if (!el || !E.supabaseUrl || !E.anonKey) return;
   var CC = window.CC;
   var RADIO = 300;
-  var ZOOM_FOTO = 16; // a partir de este zoom se ve la foto en lugar del círculo
+  var ZOOM_FOTO = 14; // a partir de este zoom se ve la foto en lugar del círculo
 
   var base = E.supabaseUrl.replace(/\/+$/, '') + '/rest/v1/';
   var h = { apikey: E.anonKey, Accept: 'application/json' };
@@ -67,9 +67,20 @@
       marcas.push({ circulo: circulo, foto: foto });
       puntos.push([la, lo]);
     });
+    // Aviso sobre el mapa mientras está alejado.
+    var aviso = L.control({ position: 'bottomleft' });
+    aviso.onAdd = function () {
+      var d = L.DomUtil.create('div', 'mapa-aviso');
+      d.textContent = 'Amplíe para ver la foto de la ubicación';
+      return d;
+    };
+    aviso.addTo(mapa);
+    var avisoEl = null;
     // Alejado: círculos. Acercado: foto de cada propiedad.
     function ajustarZoom() {
       var cerca = mapa.getZoom() >= ZOOM_FOTO;
+      if (!avisoEl) avisoEl = document.querySelector('#mapa-todas .mapa-aviso');
+      if (avisoEl) avisoEl.hidden = cerca;
       marcas.forEach(function (m) {
         if (cerca && m.foto) { if (mapa.hasLayer(m.circulo)) mapa.removeLayer(m.circulo); if (!mapa.hasLayer(m.foto)) m.foto.addTo(mapa); }
         else { if (m.foto && mapa.hasLayer(m.foto)) mapa.removeLayer(m.foto); if (!mapa.hasLayer(m.circulo)) m.circulo.addTo(mapa); }
