@@ -154,6 +154,8 @@ select option { background: var(--negro-2); }
 .g-sin { aspect-ratio: 16 / 7; display: grid; place-items: center; background: var(--negro-2); border: 1px dashed var(--linea); border-radius: var(--radio); color: var(--gris); }
 .ficha-cols { display: grid; grid-template-columns: 1fr; gap: 24px; }
 .precio-grande { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: .2em 0 .3em; }
+.wa-arriba { margin: .4em 0 .8em; }
+.wa-arriba .btn { width: 100%; justify-content: center; }
 .negoc { font-size: .8rem; font-weight: 500; color: var(--oro); border: 1px solid var(--oro-osc); border-radius: 999px; padding: 2px 10px; vertical-align: middle; }
 .nota { color: var(--gris); font-size: .92rem; }
 .ubic { color: var(--gris); margin-bottom: .3em; }
