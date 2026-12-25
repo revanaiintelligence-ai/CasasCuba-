@@ -364,3 +364,11 @@ test('definiciones de herramientas tienen esquema y descripción', () => {
     assert.ok(d.description.length > 10);
   }
 });
+
+test('la página de login no bloquea la redirección de vuelta al cliente (sin form-action)', async () => {
+  const env = { ...ENV_BASE, OAUTH_KV: new KVMem() };
+  const reg = await (await registrar(new Request('https://x.test/oauth/register', { method: 'POST', body: JSON.stringify({ redirect_uris: ['https://claude.ai/api/mcp/auth_callback'] }) }), env)).json();
+  const r = await autorizar(new Request('https://x.test/oauth/authorize?' + new URLSearchParams({ response_type: 'code', client_id: reg.client_id, redirect_uri: 'https://claude.ai/api/mcp/auth_callback', code_challenge: await pkce('q'.repeat(50)), code_challenge_method: 'S256', state: 's' })), env);
+  const csp = r.headers.get('Content-Security-Policy');
+  assert.ok(!/form-action/.test(csp));
+});
