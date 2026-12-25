@@ -853,3 +853,10 @@ body.chat-pag { background: #121212; color: #f4ecd8; }
 .clave-envoltura input { width: 100%; padding-right: 44px; box-sizing: border-box; }
 .clave-ojo { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: transparent; border: 0; color: var(--oro); padding: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; }
 .clave-ojo:focus-visible { outline: 2px solid var(--oro); border-radius: 6px; }
+
+/* Logo en Sobre nosotros y enlace de Facebook en el pie */
+.nos-logo { margin: 0 0 24px; }
+.nos-logo img { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto; border-radius: 12px; }
+.pie .redes { margin-top: 10px; }
+.pie .redes a { color: #c9a96e; display: inline-flex; line-height: 0; }
+.pie .redes a:hover { color: #e3c48a; }
