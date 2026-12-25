@@ -6,14 +6,19 @@ import robots from '../netlify/functions/robots.mjs';
 import envConfig from '../netlify/functions/env-config.mjs';
 import { manejarCliente } from '../lib/cliente-api.mjs';
 import { historial, responder } from '../lib/chat-cliente.mjs';
-import { verificarAdmin, extraerBearer } from '../lib/mcp/auth.mjs';
+import { extraerBearer } from '../lib/mcp/auth.mjs';
 import { atenderMcp } from '../lib/mcp/servidor.mjs';
+import { accesoMcp, cabeceraDesafio, metadatosRecurso, metadatosServidor, registrar, autorizar, token as tokenOauth } from '../lib/mcp/oauth.mjs';
 
 const CABECERAS_GLOBALES = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Frame-Options': 'SAMEORIGIN'
 };
+
+function json(obj) {
+  return new Response(JSON.stringify(obj), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
+}
 
 const CSP_ADMIN = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://*.supabase.co https://cdn.jsdelivr.net https://*.tile.openstreetmap.org; connect-src 'self' https://*.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
@@ -46,14 +51,23 @@ export default {
       return new Response('<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Acceso denegado</title><body style="font-family:sans-serif;background:#121212;color:#f4f1ea;padding:24px"><h1>Acceso denegado</h1><p>Esta página es solo para el administrador de CasasCuba.</p><p><a style="color:#c9a646" href="/">Volver a la portada</a></p></body></html>', { status: 403, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
     }
 
-    // Servidor MCP (solo administradores con sesión de Supabase Auth).
+    // OAuth y servidor MCP (solo administradores con sesión de Supabase Auth).
+    if (path === '/.well-known/oauth-protected-resource' || path === '/.well-known/oauth-protected-resource/mcp') {
+      res = json(metadatosRecurso(url.origin));
+      return conCabeceras(res, path);
+    }
+    if (path === '/.well-known/oauth-authorization-server') {
+      return conCabeceras(json(metadatosServidor(url.origin)), path);
+    }
+    if (path === '/oauth/register') return conCabeceras(await registrar(request, env), path);
+    if (path === '/oauth/authorize') return conCabeceras(await autorizar(request, env), path);
+    if (path === '/oauth/token') return conCabeceras(await tokenOauth(request, env), path);
     if (path === '/mcp') {
-      const token = extraerBearer(request);
-      const acceso = await verificarAdmin(token, env);
+      const acceso = await accesoMcp(extraerBearer(request), env);
       if (!acceso.ok) {
-        return new Response(JSON.stringify({ error: 'No autorizado.' }), { status: 401, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'WWW-Authenticate': 'Bearer' } });
+        return conCabeceras(new Response(JSON.stringify({ error: 'No autorizado.' }), { status: 401, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'WWW-Authenticate': cabeceraDesafio(url.origin) } }), path);
       }
-      return conCabeceras(await atenderMcp(request, env, token), path);
+      return conCabeceras(await atenderMcp(request, env, acceso), path);
     }
 
     const m = /^\/(p|propiedad)\/([^/]+)\/?$/.exec(path);
