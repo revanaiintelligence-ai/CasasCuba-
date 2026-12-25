@@ -16,7 +16,7 @@ binding = "ASSETS"
 not_found_handling = "404-page"
 # Estas rutas siempre pasan por el Worker (ficha, sitemap, robots, config y catálogo).
 # Sin esto, /p/CC-0001 podía servirse como 404 estática y no llegar a la ficha.
-run_worker_first = ["/p/*", "/propiedad/*", "/sitemap.xml", "/robots.txt", "/config.js", "/catalogo", "/catalogo/", "/api/*"]
+run_worker_first = ["/p/*", "/propiedad/*", "/sitemap.xml", "/robots.txt", "/config.js", "/catalogo", "/catalogo/", "/api/*", "/mcp"]
 
 # Variables públicas de Supabase (la clave anon es pública por diseño; la seguridad la dan las políticas RLS).
 # NUNCA poner aquí la clave service_role.
