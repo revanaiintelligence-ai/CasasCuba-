@@ -541,6 +541,7 @@
       '<details class="form-sec" open id="sec-fotos"><summary>6. Fotografías</summary><div class="form-cuerpo">' +
         '<div class="subir"><label class="btn btn-sec" for="f-archivos">📷 Añadir fotos desde la galería</label><input id="f-archivos" type="file" accept="image/jpeg,image/png,image/webp" multiple>' +
         '<p class="ayuda">Puedes elegir varias a la vez (JPG, PNG o WebP). Se reducen automáticamente antes de subirse. Usa ◀ ▶ para cambiar el orden y ★ para la principal.</p><p class="progreso" id="prog"></p></div>' +
+        '<button type="button" class="btn btn-sec btn-peq" id="b-calidad">🔍 Revisar calidad de fotos</button><p class="ayuda" id="calidad-info"></p>' +
         '<div class="fotos-grid" id="fotos-grid"></div>' +
         fld('enlaces_fotos', 'Enlaces a carpetas externas de fotografías (opcional)', (p.enlaces_fotos || []).join('\n'), { tipo: 'textarea', filas: 2, ayuda: 'Un enlace por línea (Google Drive, Dropbox…). Aparecen en la ficha como "Más fotografías".' }) +
         fld('enlaces_videos', 'Enlaces de videos (opcional)', (p.enlaces_videos || []).join('\n'), { tipo: 'textarea', filas: 2, ayuda: 'Un enlace por línea (YouTube, Google Drive, Dropbox…). Aparecen en la ficha como "Videos".' }) +
@@ -556,6 +557,7 @@
     pintarFotos();
     $('#f-archivos').addEventListener('change', onArchivos);
     $('#fotos-grid').addEventListener('click', onFotoAcc);
+    $('#b-calidad').addEventListener('click', revisarCalidad);
     $('#b-guardar').addEventListener('click', function () { guardar(false); });
     $('#b-publicar').addEventListener('click', function () { guardar(true); });
     $('#b-copiar-desc').addEventListener('click', function () { var d = $('#f-descripcion').value.trim(); copiarConAviso(d || $('#f-titulo').value, 'Descripción copiada.'); });
@@ -579,6 +581,24 @@
         '<div class="foto-acc"><button type="button" data-fa="izq" aria-label="Mover antes">◀</button><button type="button" data-fa="der" aria-label="Mover después">▶</button>' +
         '<button type="button" data-fa="princ">★ Principal</button><button type="button" class="rojo" data-fa="del">Quitar</button></div></div>';
     }).join('');
+  }
+  // Revisa brillo, nitidez y repetición de las fotos guardadas. Los resultados los usa el conector MCP.
+  async function revisarCalidad() {
+    var info = $('#calidad-info'), btn = $('#b-calidad');
+    var guardadas = FORM.fotos.filter(function (f) { return !f.nueva && f.id; });
+    if (!guardadas.length) { info.textContent = 'Guarde primero la propiedad para revisar sus fotos.'; return; }
+    btn.disabled = true;
+    try {
+      var mod = await import('/js/fotos-calidad.mjs');
+      for (var i = 0; i < guardadas.length; i++) {
+        info.textContent = 'Revisando ' + (i + 1) + ' de ' + guardadas.length + '…';
+        var f = guardadas[i];
+        var m = await mod.analizarUrl(CC.fotoUrl(ENV.supabaseUrl, f.thumb_path || f.path));
+        chk(await sb.from('fotos').update({ analisis: m }).eq('id', f.id));
+      }
+      info.textContent = 'Listo: ' + guardadas.length + ' fotos revisadas.';
+    } catch (x) { info.textContent = 'No se pudo revisar: ' + x.message; }
+    finally { btn.disabled = false; }
   }
   function onFotoAcc(ev) {
     var b = ev.target.closest('[data-fa]'); if (!b) return;
