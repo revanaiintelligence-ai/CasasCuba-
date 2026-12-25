@@ -218,7 +218,7 @@ test('initialize responde con capacidad de herramientas', async () => {
 test('tools/list expone lectura y propuestas; ninguna herramienta borra ni cambia verificación', async () => {
   const res = await atenderMcp(peticion({ jsonrpc: '2.0', id: 2, method: 'tools/list' }), ENV_BASE, acceso('t'));
   const nombres = (await res.json()).result.tools.map((t) => t.name).sort();
-  assert.deepEqual(nombres, ['actualizar_descripcion', 'buscar_propiedades', 'cambiar_estado', 'cambiar_precio', 'confirmar_cambio', 'crear_borrador', 'enlace_whatsapp', 'revisar_catalogo', 'ver_propiedad']);
+  assert.deepEqual(nombres, ['actualizar_descripcion', 'buscar_propiedades', 'cambiar_estado', 'cambiar_precio', 'confirmar_cambio', 'crear_borrador', 'editar_articulo', 'enlace_whatsapp', 'listar_blog', 'poner_imagen_blog', 'publicar_articulo', 'revisar_catalogo', 'crear_articulo', 'vista_previa_blog', 'ver_articulo', 'ver_propiedad'].sort());
   for (const prohibida of ['borrar_propiedad', 'eliminar_propiedad', 'cambiar_verificacion', 'subir_foto', 'convertir_moneda']) assert.ok(!nombres.includes(prohibida));
 });
 

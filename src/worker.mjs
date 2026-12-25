@@ -8,6 +8,8 @@ import { manejarCliente } from '../lib/cliente-api.mjs';
 import { historial, responder } from '../lib/chat-cliente.mjs';
 import { extraerBearer } from '../lib/mcp/auth.mjs';
 import { atenderMcp } from '../lib/mcp/servidor.mjs';
+import { inyectarIndice, inyectarArticulo } from '../public/js/blog-core.mjs';
+import { leerArticuloPublico, listarPublicados } from '../lib/blog-datos.mjs';
 import { accesoMcp, cabeceraDesafio, metadatosRecurso, metadatosServidor, registrar, autorizar, token as tokenOauth } from '../lib/mcp/oauth.mjs';
 
 const CABECERAS_GLOBALES = {
@@ -68,6 +70,29 @@ export default {
         return conCabeceras(new Response(JSON.stringify({ error: 'No autorizado.' }), { status: 401, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'WWW-Authenticate': cabeceraDesafio(url.origin) } }), path);
       }
       return conCabeceras(await atenderMcp(request, env, acceso), path);
+    }
+
+    // Blog: los artículos salen de la base de datos (solo publicados). Mismas direcciones que antes.
+    if (path === '/blog' || path === '/blog/' || path === '/blog/index.html') {
+      const shell = await (await env.ASSETS.fetch(new Request(new URL('/_plantilla-indice.html', url), request))).text();
+      let cuerpo = shell;
+      try { const lista = await listarPublicados(env); if (lista.length) cuerpo = inyectarIndice(shell, lista); } catch (e) { console.warn('blog indice', e.message); }
+      return conCabeceras(new Response(cuerpo, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' } }), path);
+    }
+    const mb = /^\/blog\/([a-z0-9-]{3,120})\/?$/.exec(path);
+    if (mb) {
+      let a = null;
+      try { a = await leerArticuloPublico(env, mb[1]); } catch (e) { console.warn('blog articulo', e.message); }
+      if (!a) {
+        // Transición: mientras un artículo no esté en la base de datos, se sirve su página estática original.
+        const estatica = await env.ASSETS.fetch(new Request(new URL('/blog/' + mb[1] + '/index.html', url), request));
+        if (estatica.status === 200) return conCabeceras(new Response(estatica.body, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' } }), path);
+        const nf = await env.ASSETS.fetch(new Request(new URL('/404.html', url), request));
+        return conCabeceras(new Response(nf.body, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } }), path);
+      }
+      const shell = await (await env.ASSETS.fetch(new Request(new URL('/_plantilla-articulo.html', url), request))).text();
+      const pagina = inyectarArticulo(shell, a, { base: env.SUPABASE_URL, url: url.origin + '/blog/' + a.slug + '/' }) || shell;
+      return conCabeceras(new Response(pagina, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' } }), path);
     }
 
     const m = /^\/(p|propiedad)\/([^/]+)\/?$/.exec(path);
