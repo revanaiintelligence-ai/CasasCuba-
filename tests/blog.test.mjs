@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { parseArticuloHtml, renderArticulo, inline, slugify, urlSegura, inyectarIndice, inyectarArticulo, revisarArticulo, escapeHtml } from '../public/js/blog-core.mjs';
 
-const DIR = new URL('../public/blog/', import.meta.url);
+const DIR = new URL('./fixtures/blog/', import.meta.url);
 const slugs = readdirSync(DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 const articulos = slugs.map((s) => ({ slug: s, html: readFileSync(new URL(s + '/index.html', DIR), 'utf8') }))
   .filter((x) => x.html.includes('<article class="articulo">'));

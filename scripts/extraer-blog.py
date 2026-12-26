@@ -1,4 +1,4 @@
-# Extrae los artículos estáticos de public/blog a un JSON con bloques (subtítulo / párrafo).
+# Extrae los artículos estáticos de tests/fixtures/blog a un JSON con bloques (subtítulo / párrafo).
 # Los enlaces se convierten a [texto](url). Sin etiquetas en línea adicionales.
 import re, glob, json, html, sys
 from datetime import datetime, timedelta, timezone
@@ -28,7 +28,7 @@ def bloques(cuerpo):
 
 arts = []
 base = datetime(2026, 12, 25, 12, 0, tzinfo=timezone.utc)
-for n, f in enumerate(sorted(glob.glob('public/blog/*/index.html'))):
+for n, f in enumerate(sorted(glob.glob('tests/fixtures/blog/*/index.html'))):
     slug = f.split('/')[2]
     if slug == '':
         continue
