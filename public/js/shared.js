@@ -211,3 +211,14 @@
     recortar: recortar, sanitizarBusqueda: sanitizarBusqueda, consultaCatalogo: consultaCatalogo
   };
 });
+
+// Medición de visitas (Cloudflare Web Analytics): sin cookies, solo en páginas públicas (no en el panel).
+(function () {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (location.pathname.indexOf('/admin') === 0) return;
+  var s = document.createElement('script');
+  s.defer = true;
+  s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon', JSON.stringify({ token: 'f8e2032a4ece4f138d27d60faaed05d5' }));
+  document.head.appendChild(s);
+})();
