@@ -18,6 +18,17 @@ const CABECERAS_GLOBALES = {
   'X-Frame-Options': 'SAMEORIGIN'
 };
 
+// Los archivos .html de la carpeta pública responden 307 a su dirección sin extensión.
+// Se sigue esa redirección para leer una plantilla; devuelve null si no se puede leer.
+async function leerEstatico(env, url, request, ruta) {
+  let r = await env.ASSETS.fetch(new Request(new URL(ruta, url), request));
+  if (r.status >= 300 && r.status < 400) {
+    const destino = r.headers.get('Location') || ruta.replace(/\.html$/, '');
+    r = await env.ASSETS.fetch(new Request(new URL(destino, url), request));
+  }
+  return r.status === 200 ? r.text() : null;
+}
+
 function json(obj) {
   return new Response(JSON.stringify(obj), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
 }
@@ -72,22 +83,10 @@ export default {
       return conCabeceras(await atenderMcp(request, env, acceso), path);
     }
 
-    if (path === '/blog-diagnostico') {
-      const info = {};
-      try {
-        const r = await env.ASSETS.fetch(new Request(new URL('/_plantilla-indice.html', url), request));
-        const t = await r.text();
-        info.assets = { status: r.status, bytes: t.length, inicio: t.slice(0, 40) };
-        const lista = await listarPublicados(env);
-        info.lista = { total: lista.length, primero: lista[0] || null };
-        info.indice = { bytes: inyectarIndice(t, lista).length };
-      } catch (e) { info.error = String(e && e.message || e).slice(0, 300); }
-      return json(info);
-    }
-
     // Blog: los artículos salen de la base de datos (solo publicados). Mismas direcciones que antes.
     if (path === '/blog' || path === '/blog/' || path === '/blog/index.html') {
-      const shell = await (await env.ASSETS.fetch(new Request(new URL('/_plantilla-indice.html', url), request))).text();
+      const shell = await leerEstatico(env, url, request, '/_plantilla-indice.html');
+      if (!shell) return env.ASSETS.fetch(new Request(new URL('/blog/', url), request));
       let cuerpo = shell;
       try { const lista = await listarPublicados(env); if (lista.length) cuerpo = inyectarIndice(shell, lista); } catch (e) { console.warn('blog indice', e.message); }
       return conCabeceras(new Response(cuerpo, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' } }), path);
@@ -98,13 +97,14 @@ export default {
       try { a = await leerArticuloPublico(env, mb[1]); } catch (e) { console.warn('blog articulo', e.message); }
       if (!a) {
         // Transición: mientras un artículo no esté en la base de datos, se sirve su página estática original.
-        const estatica = await env.ASSETS.fetch(new Request(new URL('/blog/' + mb[1] + '/index.html', url), request));
+        const estatica = await env.ASSETS.fetch(new Request(new URL('/blog/' + mb[1] + '/', url), request));
         if (estatica.status === 200) return conCabeceras(new Response(estatica.body, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' } }), path);
         const nf = await env.ASSETS.fetch(new Request(new URL('/404.html', url), request));
         return conCabeceras(new Response(nf.body, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } }), path);
       }
-      const shell = await (await env.ASSETS.fetch(new Request(new URL('/_plantilla-articulo.html', url), request))).text();
-      const pagina = inyectarArticulo(shell, a, { base: env.SUPABASE_URL, url: url.origin + '/blog/' + a.slug + '/' }) || shell;
+      const shell = await leerEstatico(env, url, request, '/_plantilla-articulo.html');
+      const pagina = (shell && inyectarArticulo(shell, a, { base: env.SUPABASE_URL, url: url.origin + '/blog/' + a.slug + '/' })) || shell;
+      if (!pagina) return env.ASSETS.fetch(new Request(new URL('/blog/' + mb[1] + '/', url), request));
       return conCabeceras(new Response(pagina, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' } }), path);
     }
 
