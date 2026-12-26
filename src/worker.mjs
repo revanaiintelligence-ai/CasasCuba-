@@ -72,6 +72,19 @@ export default {
       return conCabeceras(await atenderMcp(request, env, acceso), path);
     }
 
+    if (path === '/blog-diagnostico') {
+      const info = {};
+      try {
+        const r = await env.ASSETS.fetch(new Request(new URL('/_plantilla-indice.html', url), request));
+        const t = await r.text();
+        info.assets = { status: r.status, bytes: t.length, inicio: t.slice(0, 40) };
+        const lista = await listarPublicados(env);
+        info.lista = { total: lista.length, primero: lista[0] || null };
+        info.indice = { bytes: inyectarIndice(t, lista).length };
+      } catch (e) { info.error = String(e && e.message || e).slice(0, 300); }
+      return json(info);
+    }
+
     // Blog: los artículos salen de la base de datos (solo publicados). Mismas direcciones que antes.
     if (path === '/blog' || path === '/blog/' || path === '/blog/index.html') {
       const shell = await (await env.ASSETS.fetch(new Request(new URL('/_plantilla-indice.html', url), request))).text();
