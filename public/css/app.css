@@ -14,6 +14,9 @@
   --cab-bg: rgba(250, 249, 246, .96);
   --verde-wa: #1f8a52;
   --rojo: #b5483f;
+  --cursiva: #2b271f;      /* texto en cursiva: más oscuro sobre claro */
+  --peligro-texto: #9b2f25;
+  --peligro-borde: #d59c94;
   --radio: 12px;
   --sombra: 0 6px 24px rgba(20, 17, 12, .10);
   color-scheme: light;
@@ -31,6 +34,9 @@
   --oro-tenue: rgba(201, 169, 110, .14);
   --cab-bg: rgba(18, 18, 18, .96);
   --sombra: 0 6px 24px rgba(0, 0, 0, .45);
+  --cursiva: #f4f1ea;
+  --peligro-texto: #e08b83;
+  --peligro-borde: #5a2a26;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -78,7 +84,10 @@ p { margin: 0 0 .8em; }
 .btn-sec:hover { background: var(--negro-3); border-color: var(--oro); }
 .btn-wa { background: var(--verde-wa); border-color: var(--verde-wa); color: #fff; }
 .btn-wa:hover { background: #197044; border-color: #197044; }
-.btn-peligro { background: transparent; color: #e08b83; border-color: #5a2a26; }
+.btn-peligro { background: transparent; color: var(--peligro-texto); border-color: var(--peligro-borde); }
+/* Cursiva: más oscura en el tema claro (el marcado .marca-texto em conserva su dorado). */
+em, i { color: var(--cursiva); }
+.marca-texto em { color: var(--oro); }
 .btn-peligro:hover { background: #3a1b18; border-color: var(--rojo); }
 .btn-peq { min-height: 36px; padding: 0 12px; font-size: .85rem; }
 .ico { flex: none; }
