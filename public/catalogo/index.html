@@ -26,11 +26,11 @@
   <section class="hero">
     <div class="contenedor">
       <p class="eslogan" id="eslogan">Propiedades verificadas. Gestión profesional.</p>
-      <h1>Encuentre su próxima propiedad</h1>
+      <h1 data-i18n="catHero">Encuentre su próxima propiedad</h1>
       <p class="pres" id="presentacion">CasasCuba Real Estate publica propiedades en venta y alquiler con información revisada y atención directa por WhatsApp.</p>
       <form class="buscador" id="f-buscar" role="search">
-        <input type="search" id="q" placeholder="Busca por zona, municipio, referencia o título" aria-label="Buscar propiedades" autocomplete="off">
-        <button class="btn" type="submit">Buscar</button>
+        <input type="search" id="q" placeholder="Busca por zona, municipio, referencia o título" data-i18n-ph="catBusca" aria-label="Buscar propiedades" autocomplete="off">
+        <button class="btn" type="submit" data-i18n="buscarBtn">Buscar</button>
       </form>
     </div>
   </section>
@@ -46,55 +46,55 @@
         <div>
           <label for="f-orden" class="mini" style="display:inline;margin-right:6px"><span data-i18n="ordenar">Ordenar</span></label>
           <select id="f-orden" style="width:auto;min-height:42px">
-            <option value="recientes">Más recientes</option>
-            <option value="precio_asc">Precio ascendente</option>
-            <option value="precio_desc">Precio descendente</option>
+            <option value="recientes" data-i18n="ordRec">Más recientes</option>
+            <option value="precio_asc" data-i18n="ordAsc">Precio ascendente</option>
+            <option value="precio_desc" data-i18n="ordDesc">Precio descendente</option>
           </select>
         </div>
       </div>
       <div class="chips" id="chips-tipo" role="group" aria-label="Tipo de inmueble"></div>
-      <p class="peq" id="hint-orden" hidden>Para ordenar por precio elija antes una moneda en los filtros (no se convierten monedas).</p>
+      <p class="peq" id="hint-orden" data-i18n="hintOrden" hidden>Para ordenar por precio elija antes una moneda en los filtros (no se convierten monedas).</p>
 
       <form class="filtros" id="filtros" hidden>
-        <div><label for="f-provincia">Provincia</label><select id="f-provincia"><option value="">Todas</option></select></div>
-        <div><label for="f-municipio">Municipio</label><select id="f-municipio"><option value="">Todos</option></select></div>
-        <div><label for="f-zona">Zona o reparto</label><select id="f-zona"><option value="">Todas</option></select></div>
-        <div><label for="f-tipo">Tipo de inmueble</label><select id="f-tipo"><option value="">Todos</option></select></div>
-        <div><label for="f-operacion">Operación</label>
-          <select id="f-operacion"><option value="">Venta y alquiler</option><option value="venta">Venta</option><option value="alquiler">Alquiler</option></select></div>
-        <div><label for="f-moneda">Moneda</label><select id="f-moneda"><option value="">Cualquiera</option></select></div>
-        <div><label for="f-pmin">Precio mínimo</label><input id="f-pmin" type="number" min="0" inputmode="decimal" placeholder="0"></div>
-        <div><label for="f-pmax">Precio máximo</label><input id="f-pmax" type="number" min="0" inputmode="decimal" placeholder="Sin límite"></div>
-        <div><label for="f-hab">Habitaciones (mín.)</label>
-          <select id="f-hab"><option value="">Cualquiera</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-        <div><label for="f-banos">Baños (mín.)</label>
-          <select id="f-banos"><option value="">Cualquiera</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+        <div><label for="f-provincia" data-i18n="provincia">Provincia</label><select id="f-provincia"><option value="" data-i18n="optTodas">Todas</option></select></div>
+        <div><label for="f-municipio" data-i18n="municipio">Municipio</label><select id="f-municipio"><option value="" data-i18n="optTodos">Todos</option></select></div>
+        <div><label for="f-zona" data-i18n="zonaReparto">Zona o reparto</label><select id="f-zona"><option value="" data-i18n="optTodas">Todas</option></select></div>
+        <div><label for="f-tipo" data-i18n="tipoInmueble">Tipo de inmueble</label><select id="f-tipo"><option value="" data-i18n="optTodos">Todos</option></select></div>
+        <div><label for="f-operacion" data-i18n="operacion">Operación</label>
+          <select id="f-operacion"><option value="" data-i18n="optVentaAlq">Venta y alquiler</option><option value="venta" data-i18n="optVenta">Venta</option><option value="alquiler" data-i18n="optAlquiler">Alquiler</option></select></div>
+        <div><label for="f-moneda" data-i18n="monedaCat">Moneda</label><select id="f-moneda"><option value="" data-i18n="optCualquiera">Cualquiera</option></select></div>
+        <div><label for="f-pmin" data-i18n="pmin">Precio mínimo</label><input id="f-pmin" type="number" min="0" inputmode="decimal" placeholder="0"></div>
+        <div><label for="f-pmax" data-i18n="pmax">Precio máximo</label><input id="f-pmax" type="number" min="0" inputmode="decimal" data-i18n-ph="sinLimite" placeholder="Sin límite"></div>
+        <div><label for="f-hab" data-i18n="habMin">Habitaciones (mín.)</label>
+          <select id="f-hab"><option value="" data-i18n="optCualquiera">Cualquiera</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        <div><label for="f-banos" data-i18n="banosMin">Baños (mín.)</label>
+          <select id="f-banos"><option value="" data-i18n="optCualquiera">Cualquiera</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
         <div class="chk-grupo" id="f-carac" role="group" aria-label="Características principales"></div>
-        <p class="peq" style="grid-column:1/-1;margin:0">El rango de precio se aplica solo a la moneda elegida. Los precios no se convierten.</p>
+        <p class="peq" data-i18n="rangoPrecio" style="grid-column:1/-1;margin:0">El rango de precio se aplica solo a la moneda elegida. Los precios no se convierten.</p>
         <div class="acciones">
-          <button class="btn" type="submit">Aplicar filtros</button>
-          <button class="btn btn-sec" type="button" id="b-limpiar">Limpiar</button>
+          <button class="btn" type="submit" data-i18n="aplicarFiltros">Aplicar filtros</button>
+          <button class="btn btn-sec" type="button" id="b-limpiar" data-i18n="limpiar">Limpiar</button>
         </div>
       </form>
 
       <div class="rejilla" id="rejilla" aria-live="polite"></div>
       <div class="vacio" id="vacio" hidden>
-        <p><strong>No hay propiedades que coincidan.</strong></p>
-        <p>Pruebe con menos filtros o escríbanos por WhatsApp y le ayudamos a encontrar lo que busca.</p>
+        <p><strong data-i18n="sinCoincidencias">No hay propiedades que coincidan.</strong></p>
+        <p data-i18n="pruebeMenos">Pruebe con menos filtros o escríbanos por WhatsApp y le ayudamos a encontrar lo que busca.</p>
       </div>
-      <div class="mas"><button class="btn btn-sec" type="button" id="b-mas" hidden>Ver más propiedades</button></div>
-      <p class="proximamente" id="proximamente">Añadiremos más propiedades próximamente…</p>
+      <div class="mas"><button class="btn btn-sec" type="button" id="b-mas" data-i18n="verMas" hidden>Ver más propiedades</button></div>
+      <p class="proximamente" id="proximamente" data-i18n="proximamente">Añadiremos más propiedades próximamente…</p>
     </div>
   </section>
 
   <div class="contenedor">
     <section class="contacto-sec" id="contacto">
       <div>
-        <h2>¿Busca algo específico?</h2>
-        <p class="peq" style="margin:0" id="contacto-txt">Escríbanos y le ayudamos a encontrar la propiedad adecuada.</p>
+        <h2 data-i18n="buscaAlgo">¿Busca algo específico?</h2>
+        <p class="peq" style="margin:0" id="contacto-txt" data-i18n="escribanosAyuda">Escríbanos y le ayudamos a encontrar la propiedad adecuada.</p>
         <p class="peq" id="contacto-mail" hidden></p>
       </div>
-      <a class="btn btn-wa" id="wa-general" href="#" target="_blank" rel="noopener" hidden>Hablar por WhatsApp</a>
+      <a class="btn btn-wa" id="wa-general" href="#" target="_blank" rel="noopener" data-i18n="hablarWa" hidden>Hablar por WhatsApp</a>
     </section>
   </div>
 </main>
