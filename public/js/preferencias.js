@@ -80,7 +80,39 @@
           verMas: 'See more properties', proximamente: 'More properties will be added soon…', buscaAlgo: 'Looking for something specific?',
           escribanosAyuda: 'Write to us and we will help you find the right property.', hablarWa: 'Chat on WhatsApp',
           sinFoto: 'No photo', reservada: 'Reserved', habTxt: 'bed.', banosTxt: 'baths', cargando: 'Loading…',
-          mostrando: 'Showing {n} of {t} properties', errorCat: 'The catalog could not be loaded. Check your connection and try again.' }
+          mostrando: 'Showing {n} of {t} properties', errorCat: 'The catalog could not be loaded. Check your connection and try again.',
+          nosH1: 'A responsible way to manage every real estate transaction.',
+          nosP1: 'We do not see brokerage as simply listing a home and arranging a viewing. Our work is to organize the information, check what is within our reach, communicate honestly, and support owners and buyers throughout the process.',
+          nosLead: 'Trust is built through concrete actions.',
+          nosP2: 'This is the working method we aim to apply to every property and in every relationship with our clients.',
+          nosC1T: '01 — Identification and initial verification',
+          nosC1: 'We confirm the location of the property and check the property information against the documents provided. We review whether the owner and the person presenting themselves as owner correspond, as well as the declared data: surface area, layout, bedrooms, boundaries, and legalized areas or land, according to the documentation available.',
+          nosC2T: '02 — Review of condition and quality',
+          nosC2: 'When we visit a home, we observe its visible and functional conditions: water and electricity supply, roofs and ceilings, woodwork, installations, and any signs of moisture, deterioration, or defects. We record known advantages and disadvantages and communicate any limitation of the inspection. A visual visit alone does not rule out all hidden defects.',
+          nosC3T: '03 — Transparency with the owner',
+          nosC3: 'We aim to deal directly with owners and to verify representation when an attorney-in-fact is involved. Before a visit, we inform who will attend and for what purpose. We introduce the potential buyer to the owner and keep respectful, punctual communication.',
+          nosC4T: '04 — Visit records and buyer protection',
+          nosC4: 'We document visits, the people introduced, the date, the initial price reported, and the steps taken. If a buyer shows a serious intention to buy and needs time to organize travel, complete funds, or arrange payment, we may propose a protection or reservation period to the owner, always subject to acceptance and a written agreement with defined conditions and term.',
+          nosC5T: '05 — Clear process and documentation',
+          nosC5: 'We explain in understandable terms the stages of buying and selling, the documents usually required, and the steps that correspond to each party. We request complete and up-to-date documentation before moving to decisive stages, to reduce omissions and delays. Final legal and notarial validation corresponds to the competent professionals and authorities.',
+          nosC6T: '06 — Follow-up and operation records',
+          nosC6: 'We keep records of the buyers presented by CasasCuba, the visits arranged, the conditions communicated, and the agreements reached. When the operation closes, we document the corresponding settlement and the receipt of the agreed fees. The scope and economic terms of our services are explained in advance and set out in writing.',
+          nosH2a: 'How we work with people.',
+          nosR1T: 'Direct communication', nosR1: 'We are punctual, listen carefully to doubts, and explain each step plainly. We conduct formal visits and introduce ourselves properly, with the information needed for each visit.',
+          nosR2T: 'Commercial ethics', nosR2: 'We do not use manipulative advertising or pressure anyone to close a deal. We respect the initial price the owner sets; if we see room for improvement, we share criteria and recommendations without imposing them.',
+          nosR3T: 'Responsible presentation', nosR3: 'We prioritize properties that meet minimum standards of condition and functionality. We do not add homes in poor condition to our ordinary listing portfolio.',
+          nosR4T: 'Practical advice', nosR4: 'We share our real estate judgment on location, layout, condition, advantages, and areas for improvement. If the owner considers it appropriate, we suggest repairs, painting, or organization to present the home better, always according to their means.',
+          nosR5T: 'Open agreements', nosR5: 'We explain point by point the working method set out in the management agreement. We invite clients to ask questions, review the conditions, and clarify any concern before signing.',
+          nosR6T: 'Responsibility at each visit', nosR6: 'We coordinate in advance the purpose and participants of each tour. We look after the property, the owner\'s time, and the experience of the potential buyer.',
+          nosAviso: '<strong>Scope of our service.</strong> CasasCuba carries out information, coordination, observation, and document review work as agreed. We do not replace specialized technical inspections, official certifications, independent legal advice, or notarial acts. Any protection or reservation period, fees, or operating condition must be accepted in writing by the parties concerned.',
+          explorar: 'Explore properties', contactarWa: 'Contact us on WhatsApp',
+          nosEquipo: 'Our team', nosEquipoP: 'Rolando and Yanela Rodríguez lead CasasCuba Real Estate and personally take responsibility for the management of every property and every client.',
+          nosAgentes: 'Main agents', nosAux: '<strong>Auxiliary agents:</strong> Nadielys and Nayelis.', nosCampo: '<strong>Field agents:</strong> Ronni and Daime.',
+          nosContratos: 'Our team works with written contracts with each owner and with each agent.',
+          nosLicH2: 'License', nosLic: 'CasasCuba Real Estate holds a <strong>TCP License</strong> to carry out real estate management in Cuba.',
+          nosDocsH2: 'Working documents', nosDocsP: 'These are the documents we use with owners and buyers. You may download and review them before a visit or before signing.',
+          nosDoc0: 'Main contract with owners (Property management and brokerage recognition agreement)', nosDoc1: 'Annex A: Property verification visit record',
+          nosDoc2: 'Annex B: Visit record with buyer client', nosDoc3: 'Annex C: Visit record and closing of sale', nosDoc4: 'Annex D: Commission payment certificate' }
   };
   function idioma() { return leer(CLAVE_IDIOMA, 'es') === 'en' ? 'en' : 'es'; }
   // Texto traducido para los scripts de cada página (catálogo, fichas). Reemplaza {n}, {t}… si se pasan.
@@ -95,6 +127,12 @@
     document.documentElement.lang = l;
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var k = el.getAttribute('data-i18n'); if (t[k] != null) el.textContent = t[k];
+    });
+    // Textos con HTML (negritas, enlaces): se guarda el español original la primera vez para poder volver a él.
+    document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+      if (el.getAttribute('data-es-html') == null) el.setAttribute('data-es-html', el.innerHTML);
+      var k = el.getAttribute('data-i18n-html');
+      el.innerHTML = (l !== 'es' && t[k] != null) ? t[k] : el.getAttribute('data-es-html');
     });
     document.querySelectorAll('[data-i18n-ph]').forEach(function (el) {
       var k = el.getAttribute('data-i18n-ph'); if (t[k] != null) el.setAttribute('placeholder', t[k]);
