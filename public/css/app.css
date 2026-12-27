@@ -871,3 +871,16 @@ body.chat-pag { background: #121212; color: #f4ecd8; }
 .pie .redes { margin-top: 10px; }
 .pie .redes a { color: #c9a96e; display: inline-flex; line-height: 0; }
 .pie .redes a:hover { color: #e3c48a; }
+
+/* Portada: botones y búsqueda a todo el ancho, con esquinas rectangulares y misma altura */
+.hero-app .buscar-app input { border-radius: 0; width: 100%; min-height: 52px; }
+.hero-app .pills-app { grid-template-columns: 1fr; gap: 0; margin-top: 12px; }
+.hero-app .pill { width: 100%; min-height: 56px; border-radius: 0; box-sizing: border-box; margin: 0; }
+.hero-app .pills-app .pill + .pill { border-top: 0; }
+
+/* Catálogo: fotos cuadradas, grandes y alineadas en la rejilla */
+.tp-foto { aspect-ratio: 1 / 1; }
+.tp-foto img { aspect-ratio: 1 / 1; border-radius: 0; object-fit: cover; object-position: center; }
+#rejilla { align-items: stretch; }
+#rejilla .tarjeta-wrap, #rejilla .tarjeta-prop { height: 100%; }
+@media (min-width: 900px) { #rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
