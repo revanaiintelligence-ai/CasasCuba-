@@ -112,7 +112,10 @@
           nosLicH2: 'License', nosLic: 'CasasCuba Real Estate holds a <strong>TCP License</strong> to carry out real estate management in Cuba.',
           nosDocsH2: 'Working documents', nosDocsP: 'These are the documents we use with owners and buyers. You may download and review them before a visit or before signing.',
           nosDoc0: 'Main contract with owners (Property management and brokerage recognition agreement)', nosDoc1: 'Annex A: Property verification visit record',
-          nosDoc2: 'Annex B: Visit record with buyer client', nosDoc3: 'Annex C: Visit record and closing of sale', nosDoc4: 'Annex D: Commission payment certificate' }
+          nosDoc2: 'Annex B: Visit record with buyer client', nosDoc3: 'Annex C: Visit record and closing of sale', nosDoc4: 'Annex D: Commission payment certificate',
+          blogMini: 'CasasCuba Real Estate · Real estate information', blogH1: 'Real estate blog',
+          blogLead: 'Guides, criteria, and guidance for owners and buyers who want to analyze a property in Cuba with more information and clarity.',
+          blogAviso: '<strong>Editorial notice.</strong> The articles are for information only. The applicable regulations, documentation, and terms of each transaction must be checked with professionals and competent authorities before making decisions.' }
   };
   function idioma() { return leer(CLAVE_IDIOMA, 'es') === 'en' ? 'en' : 'es'; }
   // Texto traducido para los scripts de cada página (catálogo, fichas). Reemplaza {n}, {t}… si se pasan.
