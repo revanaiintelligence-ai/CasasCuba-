@@ -7,6 +7,7 @@ import envConfig from '../netlify/functions/env-config.mjs';
 import { manejarCliente } from '../lib/cliente-api.mjs';
 import { historial, responder } from '../lib/chat-cliente.mjs';
 import { extraerBearer } from '../lib/mcp/auth.mjs';
+import { visitasAdmin } from '../lib/visitas.mjs';
 import { atenderMcp } from '../lib/mcp/servidor.mjs';
 import { inyectarIndice, inyectarArticulo } from '../public/js/blog-core.mjs';
 import { leerArticuloPublico, listarPublicados } from '../lib/blog-datos.mjs';
@@ -121,6 +122,7 @@ export default {
     else if (path === '/api/cliente/chat' && request.method === 'GET') res = await historial(request, env);
     else if (path === '/api/cliente/chat' && request.method === 'POST') res = await responder(request, env);
     else if (path.startsWith('/api/cliente/')) res = await manejarCliente(request, env);
+    else if (path === '/api/visitas' && request.method === 'GET') res = await visitasAdmin(request, env);
     else if (path === '/catalogo' || path === '/catalogo/') {
       // Catálogo completo: sirve public/catalogo/index.html (destacadas + listado).
       res = await env.ASSETS.fetch(new Request(new URL('/catalogo/', request.url), request));
