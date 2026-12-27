@@ -953,3 +953,23 @@ body.chat-pag { background: #121212; color: #f4ecd8; }
   .portada-buscar input { min-height: 60px; }
   .portada-bajo { padding: 28px 7vw 32px; }
 }
+
+/* Chat "Pregunta a CasasCuba": botones rectangulares a todo el ancho, alternando negro y dorado mate oscuro.
+   En modo oscuro se invierten los colores (crema y dorado claro). */
+#pregunta-casascuba .pills-app { display: grid; grid-template-columns: 1fr; gap: 0; margin: 0; }
+#pregunta-casascuba .pill {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  justify-content: center;
+  font-weight: 600;
+}
+#pregunta-casascuba .pill:nth-child(odd) { background: #121212; color: #f4f1ea; }
+#pregunta-casascuba .pill:nth-child(even) { background: #6e5a2c; color: #f4f1ea; }
+:root[data-tema="oscuro"] #pregunta-casascuba .pill:nth-child(odd) { background: #f4f1ea; color: #121212; }
+:root[data-tema="oscuro"] #pregunta-casascuba .pill:nth-child(even) { background: #c9a96e; color: #121212; }
+#pregunta-casascuba .pill:hover { text-decoration: none; filter: brightness(1.08); }

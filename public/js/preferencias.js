@@ -44,7 +44,8 @@
           verCatalogo: 'Ver catálogo', quieroComprar: 'Quiero comprar', quieroVender: 'Quiero vender',
           buscar: 'Buscar por zona o precio', minimo: 'Precio mínimo', maximo: 'Precio máximo', moneda: 'Moneda',
           zona: 'Zona de interés (opcional)', nombre: 'Nombre (opcional)', contactoLbl: 'WhatsApp o teléfono',
-          activar: 'Activar alerta', guardado: 'Listo. Guardamos su alerta y le contactaremos.', error: 'No pudimos guardar la alerta. Inténtelo de nuevo.' },
+          activar: 'Activar alerta', guardado: 'Listo. Guardamos su alerta y le contactaremos.', error: 'No pudimos guardar la alerta. Inténtelo de nuevo.',
+          preguntaPill1: '¿Qué casas hay en Miramar?', preguntaPill2: 'Apartamentos hasta 100 000 USD', preguntaPill3: '¿Cómo funciona la verificación?' },
     en: { nuevos: 'Real estate management in Cuba', h1Inicio: 'CasasCuba Real Estate Verified Properties', comprarPill: 'I want to buy a property', venderPill: 'I want to sell a property', destacados: 'Featured', verTodo: 'See all', prontoDest: 'Featured properties will appear here soon.', buscar: 'Search by area or price', favIntro: 'Properties you saved. When you are ready, contact each property\'s advisor.', favVacio: 'You have not saved any properties yet. Tap the heart on any property in the catalog.', vaciar: 'Clear list', filtros: 'Filters', ordenar: 'Sort by', todas: 'All properties', administrador: 'Administrator', accesos: 'Shortcuts', inicio: 'Home', catalogo: 'Catalog', favoritos: 'Favorites', blog: 'Blog', mas: 'More', ajustes: 'Settings',
           tema: 'Theme', claro: 'Light', oscuro: 'Dark', idioma: 'Language', alertas: 'Price alerts',
           alertasTxt: 'We will let you know when new properties are listed within your price range.',
@@ -54,7 +55,8 @@
           verCatalogo: 'View catalog', quieroComprar: 'I want to buy', quieroVender: 'I want to sell',
           buscar: 'Search by area or price', minimo: 'Minimum price', maximo: 'Maximum price', moneda: 'Currency',
           zona: 'Area of interest (optional)', nombre: 'Name (optional)', contactoLbl: 'WhatsApp or phone',
-          activar: 'Activate alert', guardado: 'Done. We saved your alert and will contact you.', error: 'We could not save the alert. Please try again.' }
+          activar: 'Activate alert', guardado: 'Done. We saved your alert and will contact you.', error: 'We could not save the alert. Please try again.',
+          preguntaPill1: 'What houses are there in Miramar?', preguntaPill2: 'Apartments up to 100,000 USD', preguntaPill3: 'How does property verification work?' }
   };
   function idioma() { return leer(CLAVE_IDIOMA, 'es') === 'en' ? 'en' : 'es'; }
   function aplicarIdioma(l) {
