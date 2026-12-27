@@ -872,15 +872,84 @@ body.chat-pag { background: #121212; color: #f4ecd8; }
 .pie .redes a { color: #c9a96e; display: inline-flex; line-height: 0; }
 .pie .redes a:hover { color: #e3c48a; }
 
-/* Portada: botones y búsqueda a todo el ancho, con esquinas rectangulares y misma altura */
-.hero-app .buscar-app input { border-radius: 0; width: 100%; min-height: 52px; }
-.hero-app .pills-app { grid-template-columns: 1fr; gap: 0; margin-top: 12px; }
-.hero-app .pill { width: 100%; min-height: 56px; border-radius: 0; box-sizing: border-box; margin: 0; }
-.hero-app .pills-app .pill + .pill { border-top: 0; }
-
 /* Catálogo: fotos cuadradas, grandes y alineadas en la rejilla */
 .tp-foto { aspect-ratio: 1 / 1; }
 .tp-foto img { aspect-ratio: 1 / 1; border-radius: 0; object-fit: cover; object-position: center; }
 #rejilla { align-items: stretch; }
 #rejilla .tarjeta-wrap, #rejilla .tarjeta-prop { height: 100%; }
 @media (min-width: 900px) { #rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Portada: foto de fondo a pantalla completa; sobre ella, solo el letrero dinámico y el buscador.
+   El título y los botones van debajo, a todo el ancho y con esquinas rectangulares. */
+.portada {
+  position: relative;
+  margin: 0 -16px;
+  min-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: #1a1510 url('/img/portada-patio.jpg') center 45% / cover no-repeat;
+  overflow: hidden;
+  isolation: isolate;
+}
+.portada::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.45) 100%);
+  pointer-events: none;
+}
+.portada-letrero {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  margin: 0;
+  padding: 12px 16px;
+  background: rgba(18,18,18,.55);
+  color: #f4f1ea;
+  border: 1px solid rgba(201,169,110,.6);
+  border-radius: 0;
+  font-size: .98rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  line-height: 1.3;
+  text-align: center;
+  transition: opacity .6s ease;
+}
+.portada-letrero.oculto { opacity: 0; }
+.portada-buscar { margin: 0; }
+.portada-buscar input {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0;
+  background: rgba(18,18,18,.6);
+  color: #f4f1ea;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 1rem;
+}
+.portada-buscar input::placeholder { color: #e9e3d4; opacity: .9; }
+.portada-bajo { padding: 20px 16px 24px; }
+.portada-bajo h1 { margin: 0 0 14px; text-align: left; }
+.portada-bajo .pills-app { display: grid; grid-template-columns: 1fr; gap: 0; margin: 0; }
+.portada-bajo .pill {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  box-sizing: border-box;
+  margin: 0;
+  border-radius: 0;
+  justify-content: center;
+}
+.portada-bajo .pill + .pill { border-top: 0; }
+@media (min-width: 900px) {
+  .portada { min-height: 78vh; margin: 0; }
+  .portada-letrero { top: 28px; left: 7vw; right: auto; max-width: 440px; text-align: left; }
+  .portada-buscar input { min-height: 60px; }
+  .portada-bajo { padding: 28px 7vw 32px; }
+}

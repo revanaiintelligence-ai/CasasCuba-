@@ -12,11 +12,12 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   function aplicarPortada(s) {
-    var h1 = document.querySelector('.hero-txt h1');
+    var h1 = document.querySelector('.portada-bajo h1');
     if (h1 && s.hero_titulo) { h1.removeAttribute('data-i18n'); h1.textContent = s.hero_titulo; }
     if (s.hero_foto) {
-      var hf = document.getElementById('hero-foto');
-      if (hf) { hf.innerHTML = ''; var im = document.createElement('img'); im.alt = 'CasasCuba Real Estate'; im.src = s.hero_foto; hf.appendChild(im); }
+      // La foto de administración sustituye la imagen de fondo de la portada.
+      var pt = document.getElementById('portada');
+      if (pt) pt.style.backgroundImage = 'url("' + String(s.hero_foto).replace(/["\\()]/g, '') + '")';
     }
     if (s.carrusel && s.carrusel.length) {
       var c = document.querySelector('#blog-destacado .carrusel');
