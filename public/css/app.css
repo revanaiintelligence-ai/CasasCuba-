@@ -973,3 +973,7 @@ body.chat-pag { background: #121212; color: #f4ecd8; }
 :root[data-tema="oscuro"] #pregunta-casascuba .pill:nth-child(odd) { background: #f4f1ea; color: #121212; }
 :root[data-tema="oscuro"] #pregunta-casascuba .pill:nth-child(even) { background: #c9a96e; color: #121212; }
 #pregunta-casascuba .pill:hover { text-decoration: none; filter: brightness(1.08); }
+
+/* Icono del canal de WhatsApp en el chat: oculto hasta que haya un enlace guardado */
+.chat-ico[hidden], .btn-ico[hidden] { display: none; }
+.btn-ico-wa { background: #25d366; border-color: #25d366; color: #fff; }

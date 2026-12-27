@@ -1041,6 +1041,8 @@ var BLOG_ARTICULOS = [{"ruta": "/blog/assess-home-construction-condition-before-
       '<form class="f-linea" id="f-rep" style="margin-top:14px"><div><label for="n-n">Nuevo representante</label><input id="n-n" required placeholder="Nombre"></div><div><label for="n-w">WhatsApp</label><input id="n-w" type="tel" required placeholder="+53 5xxxxxxx"></div><div><button class="btn" type="submit" style="width:100%">Añadir</button></div></form></div>' +
       '<div class="panel-bloque"><h2>WhatsApp general</h2><p class="peq">Número del botón general del catálogo. Si lo dejas vacío se usa el del primer representante activo.</p>' +
       '<div class="f-linea"><div><label for="w-gen">Número general</label><input id="w-gen" type="tel" value="' + e(G.cfg.whatsapp_general || '') + '" placeholder="+53 5xxxxxxx"></div></div></div>' +
+      '<div class="panel-bloque"><h2>Canal de WhatsApp</h2><p class="peq">Enlace de invitación al canal (https://whatsapp.com/channel/…). Si lo dejas vacío, el icono no aparece en el chat.</p>' +
+      '<div class="f-linea"><div><label for="w-canal">Enlace del canal</label><input id="w-canal" type="url" value="' + e(G.cfg.whatsapp_canal || '') + '" placeholder="https://whatsapp.com/channel/…"></div></div></div>' +
       '<div class="panel-bloque"><h2>Mensaje preparado</h2><p class="peq">Variables: {referencia} {titulo} {precio} {ubicacion} {enlace}. Déjalo vacío para usar el mensaje estándar.</p>' +
       '<textarea id="w-msg" rows="8" placeholder="' + e(CC.MENSAJE_POR_DEFECTO) + '">' + e(G.cfg.mensaje_whatsapp || '') + '</textarea>' +
       '<p class="mini" style="margin-top:12px">Vista previa</p><pre class="pre" id="w-prev" style="white-space:pre-wrap;background:var(--negro-3);padding:12px;border-radius:8px;margin:0"></pre>' +
@@ -1048,7 +1050,12 @@ var BLOG_ARTICULOS = [{"ruta": "/blog/assess-home-construction-condition-before-
     function prev() { $('#w-prev').textContent = CC.mensajeWhatsApp(ejemplo, $('#w-msg').value, origen() + '/p/CC-0001'); }
     $('#w-msg').addEventListener('input', prev); prev();
     $('#w-guardar').addEventListener('click', async function () {
-      try { await guardarConfig({ whatsapp_general: $('#w-gen').value.trim(), mensaje_whatsapp: $('#w-msg').value }); toast('Configuración guardada.'); } catch (x) { fallo(x); }
+      try {
+        var canal = $('#w-canal').value.trim();
+        if (canal && !/^https:\/\/(chat\.)?whatsapp\.com\//.test(canal)) throw new Error('El enlace del canal debe empezar por https://whatsapp.com/ (o https://chat.whatsapp.com/).');
+        await guardarConfig({ whatsapp_general: $('#w-gen').value.trim(), whatsapp_canal: canal || null, mensaje_whatsapp: $('#w-msg').value });
+        toast('Configuración guardada.');
+      } catch (x) { fallo(x); }
     });
     $('#f-rep').addEventListener('submit', async function (ev) {
       ev.preventDefault();
