@@ -501,10 +501,12 @@
         fld('whatsapp_override', 'Otro número de WhatsApp (opcional)', p.whatsapp_override, { tipo: 'tel', ph: '+53 5xxxxxxx', ayuda: 'Si lo rellenas, tiene prioridad sobre el del representante.' }) +
         chkf('destacada', 'Mostrar como destacada en el inicio', p.destacada) +
       '</div></details>' +
-      '<details class="form-sec" open><summary>2. Ubicación</summary><div class="form-cuerpo"><p class="ayuda ancho" style="margin:0">Todo lo que escribas en este apartado se muestra en la ficha pública.</p>' +
+      '<details class="form-sec" open><summary>2. Ubicación</summary><div class="form-cuerpo"><p class="ayuda ancho" style="margin:0">Los campos de ubicación se muestran en la ficha pública. Los criterios comerciales y familiares son de uso interno y no se muestran.</p>' +
         fld('provincia', 'Provincia', p.provincia, { list: 'dl-prov' }) + fld('municipio', 'Municipio', p.municipio, { list: 'dl-mun' }) + fld('zona', 'Zona o reparto', p.zona, { list: 'dl-zona' }) +
         fld('direccion', 'Dirección o ubicación descriptiva', p.direccion, { tipo: 'textarea', filas: 2, ayuda: 'Se muestra en la ficha pública. No escribas datos privados del propietario.' }) +
         fld('referencias_localizacion', 'Referencias de localización', p.referencias_localizacion, { tipo: 'textarea', filas: 2, ayuda: 'Ej.: cerca del parque, a 2 cuadras de la avenida…' }) +
+        fld('criterios_comerciales', 'Criterios comerciales', p.criterios_comerciales, { tipo: 'textarea', filas: 2, ayuda: 'Uso interno: precio de referencia, plazos, margen de negociación, perfil de comprador.' }) +
+        fld('criterios_familiares', 'Criterios familiares', p.criterios_familiares, { tipo: 'textarea', filas: 2, ayuda: 'Uso interno: escuelas cercanas, seguridad del barrio, espacio para niños o personas mayores.' }) +
       '</div></details>' +
       '<details class="form-sec" open><summary>3. Información económica</summary><div class="form-cuerpo">' +
         fld('precio', 'Precio solicitado', p.precio, { tipo: 'number' }) +
@@ -638,7 +640,7 @@
     o.whatsapp_override = strOrNull(V('whatsapp_override'));
     if (o.whatsapp_override && CC.normalizarWhatsApp(o.whatsapp_override).length < 8) errs.push('El número de WhatsApp adicional no parece válido.');
     o.destacada = $('#f-destacada').checked;
-    ['provincia', 'municipio', 'zona', 'direccion', 'referencias_localizacion', 'condiciones_negociacion', 'agua', 'electricidad', 'climatizacion', 'mobiliario', 'seguridad', 'respaldo_energetico',
+    ['provincia', 'municipio', 'zona', 'direccion', 'referencias_localizacion', 'criterios_comerciales', 'criterios_familiares', 'condiciones_negociacion', 'agua', 'electricidad', 'climatizacion', 'mobiliario', 'seguridad', 'respaldo_energetico',
       'descripcion', 'caracteristicas_principales', 'ventajas_ubicacion', 'condiciones_particulares', 'observaciones'].forEach(function (k) { o[k] = strOrNull(V(k)); });
     ['precio', 'habitaciones', 'banos', 'superficie_construida', 'superficie_terreno', 'plantas'].forEach(function (k) {
       var n = numOrNull(V(k));
