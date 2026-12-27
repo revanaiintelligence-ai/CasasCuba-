@@ -871,6 +871,7 @@ body.chat-pag { background: #121212; color: #f4ecd8; }
 .pie .redes { margin-top: 10px; }
 .pie .redes a { color: #c9a96e; display: inline-flex; line-height: 0; }
 .pie .redes a:hover { color: #e3c48a; }
+.pie .redes a[hidden] { display: none; }
 
 /* Catálogo: fotos cuadradas, grandes y alineadas en la rejilla */
 .tp-foto { aspect-ratio: 1 / 1; }
