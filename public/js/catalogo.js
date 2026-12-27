@@ -31,12 +31,12 @@
   function tarjeta(p) {
     var f = p.fotos && p.fotos[0];
     var img = f ? '<img src="' + e(CC.fotoUrl(ENV.supabaseUrl, f.thumb_path || f.path)) + '" alt="' + e(p.titulo) + '" loading="lazy" decoding="async">'
-                : '<div class="tp-sin">Sin fotografía</div>';
+                : '<div class="tp-sin">' + CC_T('sinFoto') + '</div>';
     var etq = '<span class="etq etq-oro">' + e(CC.OPERACIONES[p.operacion] || '') + '</span>' +
-      (p.estado === 'reservado' ? '<span class="etq">Reservada</span>' : '');
+      (p.estado === 'reservado' ? '<span class="etq">' + CC_T('reservada') + '</span>' : '');
     var datos = [];
-    if (p.habitaciones != null) datos.push(p.habitaciones + ' hab.');
-    if (p.banos != null) datos.push(p.banos + ' baños');
+    if (p.habitaciones != null) datos.push(p.habitaciones + ' ' + CC_T('habTxt'));
+    if (p.banos != null) datos.push(p.banos + ' ' + CC_T('banosTxt'));
     if (p.superficie_construida != null) datos.push(CC.formatoNumero(p.superficie_construida) + ' m²');
     var fav = window.CC_FAV ? window.CC_FAV.botonHtml(p.referencia) : '';
     return '<div class="tarjeta-wrap"><a class="tarjeta-prop" href="/p/' + encodeURIComponent(p.referencia) + '">' +
@@ -103,12 +103,12 @@
   function unicos(arr) { return arr.filter(function (v, i) { return v && arr.indexOf(v) === i; }).sort(function (a, b) { return a.localeCompare(b, 'es'); }); }
   function poblarMunicipios() {
     var prov = $('f-provincia').value;
-    opciones($('f-municipio'), unicos(ubic.filter(function (u) { return !prov || u.provincia === prov; }).map(function (u) { return u.municipio; })), 'Todos');
+    opciones($('f-municipio'), unicos(ubic.filter(function (u) { return !prov || u.provincia === prov; }).map(function (u) { return u.municipio; })), CC_T('optTodos'));
     poblarZonas();
   }
   function poblarZonas() {
     var prov = $('f-provincia').value, mun = $('f-municipio').value;
-    opciones($('f-zona'), unicos(ubic.filter(function (u) { return (!prov || u.provincia === prov) && (!mun || u.municipio === mun); }).map(function (u) { return u.zona; })), 'Todas');
+    opciones($('f-zona'), unicos(ubic.filter(function (u) { return (!prov || u.provincia === prov) && (!mun || u.municipio === mun); }).map(function (u) { return u.zona; })), CC_T('optTodas'));
   }
   function mostrarFiltros(v) {
     $('filtros').hidden = !v; $('b-filtros').setAttribute('aria-expanded', String(v));
@@ -126,7 +126,7 @@
     var c = $('chips-tipo'); if (!c) return;
     var claves = [''].concat(Object.keys(CC.TIPOS));
     c.innerHTML = claves.map(function (k) {
-      return '<button type="button" class="chip" data-tipo="' + k + '" aria-pressed="false">' + e(k ? CC.TIPOS[k] : 'Todas') + '</button>';
+      return '<button type="button" class="chip" data-tipo="' + k + '" aria-pressed="false">' + e(k ? CC.TIPOS[k] : CC_T('optTodas')) + '</button>';
     }).join('');
     c.addEventListener('click', function (ev) {
       var b = ev.target.closest('.chip'); if (!b) return;
@@ -142,7 +142,7 @@
     if (cargando) return;
     cargando = true;
     if (reiniciar) { estado.pagina = 0; $('rejilla').innerHTML = ''; }
-    $('resumen').textContent = 'Cargando…';
+    $('resumen').textContent = CC_T('cargando');
     var f = leerFiltros();
     marcarChips();
     guardarEnUrl(f);
@@ -153,10 +153,10 @@
       estado.total = r.total != null ? r.total : (estado.pagina * POR_PAGINA + r.datos.length);
       var mostradas = $('rejilla').children.length;
       $('vacio').hidden = mostradas > 0;
-      $('resumen').textContent = mostradas ? 'Mostrando ' + mostradas + ' de ' + estado.total + ' propiedades' : '';
+      $('resumen').textContent = mostradas ? CC_T('mostrando', { n: mostradas, t: estado.total }) : '';
       $('b-mas').hidden = mostradas >= estado.total;
     }).catch(function () {
-      $('resumen').textContent = 'No se pudo cargar el catálogo. Revise su conexión e inténtelo de nuevo.';
+      $('resumen').textContent = CC_T('errorCat');
     }).then(function () { cargando = false; });
   }
 
@@ -181,14 +181,14 @@
   function cargarUbicaciones() {
     return api('ubicaciones_publicas?select=provincia,municipio,zona&limit=1000').then(function (r) {
       ubic = r.datos;
-      opciones($('f-provincia'), unicos(ubic.map(function (u) { return u.provincia; })), 'Todas');
+      opciones($('f-provincia'), unicos(ubic.map(function (u) { return u.provincia; })), CC_T('optTodas'));
     }).catch(function () {});
   }
 
   function init() {
-    opciones($('f-tipo'), [], 'Todos');
-    $('f-tipo').innerHTML = '<option value="">Todos</option>' + Object.keys(CC.TIPOS).map(function (k) { return '<option value="' + k + '">' + e(CC.TIPOS[k]) + '</option>'; }).join('');
-    $('f-moneda').innerHTML = '<option value="">Cualquiera</option>' + CC.MONEDAS.map(function (m) { return '<option>' + m + '</option>'; }).join('');
+    opciones($('f-tipo'), [], CC_T('optTodos'));
+    $('f-tipo').innerHTML = '<option value="">' + CC_T('optTodos') + '</option>' + Object.keys(CC.TIPOS).map(function (k) { return '<option value="' + k + '">' + e(CC.TIPOS[k]) + '</option>'; }).join('');
+    $('f-moneda').innerHTML = '<option value="">' + CC_T('optCualquiera') + '</option>' + CC.MONEDAS.map(function (m) { return '<option>' + m + '</option>'; }).join('');
     $('f-carac').innerHTML = Object.keys(CC.CARACT_BOOL).map(function (k) {
       return '<label class="chk"><input type="checkbox" id="c-' + k + '"> ' + e(CC.CARACT_BOOL[k]) + '</label>';
     }).join('');
@@ -211,5 +211,16 @@
     cargarUbicaciones().then(function () { cargarDesdeUrl(); return buscar(true); });
     cargarConfig();
   }
+  // Al cambiar de idioma se actualizan las opciones "todas/todos/cualquiera", el chip de todos y las tarjetas.
+  document.addEventListener('cc-idioma', function () {
+    [['f-provincia', 'optTodas'], ['f-zona', 'optTodas'], ['f-municipio', 'optTodos'], ['f-tipo', 'optTodos'],
+     ['f-moneda', 'optCualquiera'], ['f-hab', 'optCualquiera'], ['f-banos', 'optCualquiera']].forEach(function (par) {
+      var o = $(par[0]) && $(par[0]).querySelector('option[value=""]');
+      if (o) o.textContent = CC_T(par[1]);
+    });
+    var todos = document.querySelector('#chips-tipo .chip[data-tipo=""]');
+    if (todos) todos.textContent = CC_T('optTodas');
+    buscar(true);
+  });
   init();
 })();

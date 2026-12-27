@@ -45,7 +45,19 @@
           buscar: 'Buscar por zona o precio', minimo: 'Precio mínimo', maximo: 'Precio máximo', moneda: 'Moneda',
           zona: 'Zona de interés (opcional)', nombre: 'Nombre (opcional)', contactoLbl: 'WhatsApp o teléfono',
           activar: 'Activar alerta', guardado: 'Listo. Guardamos su alerta y le contactaremos.', error: 'No pudimos guardar la alerta. Inténtelo de nuevo.',
-          preguntaPill1: '¿Qué casas hay en Miramar?', preguntaPill2: 'Apartamentos hasta 100 000 USD', preguntaPill3: '¿Cómo funciona la verificación?' },
+          preguntaPill1: '¿Qué casas hay en Miramar?', preguntaPill2: 'Apartamentos hasta 100 000 USD', preguntaPill3: '¿Cómo funciona la verificación?',
+          catHero: 'Encuentre su próxima propiedad', catBusca: 'Busca por zona, municipio, referencia o título', buscarBtn: 'Buscar',
+          ordRec: 'Más recientes', ordAsc: 'Precio ascendente', ordDesc: 'Precio descendente',
+          hintOrden: 'Para ordenar por precio elija antes una moneda en los filtros (no se convierten monedas).',
+          provincia: 'Provincia', municipio: 'Municipio', zonaReparto: 'Zona o reparto', tipoInmueble: 'Tipo de inmueble', operacion: 'Operación',
+          monedaCat: 'Moneda', pmin: 'Precio mínimo', pmax: 'Precio máximo', sinLimite: 'Sin límite', habMin: 'Habitaciones (mín.)', banosMin: 'Baños (mín.)',
+          optTodas: 'Todas', optTodos: 'Todos', optCualquiera: 'Cualquiera', optVentaAlq: 'Venta y alquiler', optVenta: 'Venta', optAlquiler: 'Alquiler',
+          rangoPrecio: 'El rango de precio se aplica solo a la moneda elegida. Los precios no se convierten.', aplicarFiltros: 'Aplicar filtros', limpiar: 'Limpiar',
+          sinCoincidencias: 'No hay propiedades que coincidan.', pruebeMenos: 'Pruebe con menos filtros o escríbanos por WhatsApp y le ayudamos a encontrar lo que busca.',
+          verMas: 'Ver más propiedades', proximamente: 'Añadiremos más propiedades próximamente…', buscaAlgo: '¿Busca algo específico?',
+          escribanosAyuda: 'Escríbanos y le ayudamos a encontrar la propiedad adecuada.', hablarWa: 'Hablar por WhatsApp',
+          sinFoto: 'Sin fotografía', reservada: 'Reservada', habTxt: 'hab.', banosTxt: 'baños', cargando: 'Cargando…',
+          mostrando: 'Mostrando {n} de {t} propiedades', errorCat: 'No se pudo cargar el catálogo. Revise su conexión e inténtelo de nuevo.' },
     en: { nuevos: 'Real estate management in Cuba', h1Inicio: 'CasasCuba Real Estate Verified Properties', comprarPill: 'I want to buy a property', venderPill: 'I want to sell a property', destacados: 'Featured', verTodo: 'See all', prontoDest: 'Featured properties will appear here soon.', buscar: 'Search by area or price', favIntro: 'Properties you saved. When you are ready, contact each property\'s advisor.', favVacio: 'You have not saved any properties yet. Tap the heart on any property in the catalog.', vaciar: 'Clear list', filtros: 'Filters', ordenar: 'Sort by', todas: 'All properties', administrador: 'Administrator', accesos: 'Shortcuts', inicio: 'Home', catalogo: 'Catalog', favoritos: 'Favorites', blog: 'Blog', mas: 'More', ajustes: 'Settings',
           tema: 'Theme', claro: 'Light', oscuro: 'Dark', idioma: 'Language', alertas: 'Price alerts',
           alertasTxt: 'We will let you know when new properties are listed within your price range.',
@@ -56,9 +68,28 @@
           buscar: 'Search by area or price', minimo: 'Minimum price', maximo: 'Maximum price', moneda: 'Currency',
           zona: 'Area of interest (optional)', nombre: 'Name (optional)', contactoLbl: 'WhatsApp or phone',
           activar: 'Activate alert', guardado: 'Done. We saved your alert and will contact you.', error: 'We could not save the alert. Please try again.',
-          preguntaPill1: 'What houses are there in Miramar?', preguntaPill2: 'Apartments up to 100,000 USD', preguntaPill3: 'How does property verification work?' }
+          preguntaPill1: 'What houses are there in Miramar?', preguntaPill2: 'Apartments up to 100,000 USD', preguntaPill3: 'How does property verification work?',
+          catHero: 'Find your next property', catBusca: 'Search by area, municipality, reference or title', buscarBtn: 'Search',
+          ordRec: 'Most recent', ordAsc: 'Price: low to high', ordDesc: 'Price: high to low',
+          hintOrden: 'To sort by price, first choose a currency in the filters (currencies are not converted).',
+          provincia: 'Province', municipio: 'Municipality', zonaReparto: 'Area or neighborhood', tipoInmueble: 'Property type', operacion: 'Transaction',
+          monedaCat: 'Currency', pmin: 'Minimum price', pmax: 'Maximum price', sinLimite: 'No limit', habMin: 'Bedrooms (min.)', banosMin: 'Bathrooms (min.)',
+          optTodas: 'All', optTodos: 'All', optCualquiera: 'Any', optVentaAlq: 'Sale and rent', optVenta: 'Sale', optAlquiler: 'Rent',
+          rangoPrecio: 'The price range applies only to the chosen currency. Prices are not converted.', aplicarFiltros: 'Apply filters', limpiar: 'Clear',
+          sinCoincidencias: 'No properties match your search.', pruebeMenos: 'Try fewer filters or message us on WhatsApp and we will help you find what you need.',
+          verMas: 'See more properties', proximamente: 'More properties will be added soon…', buscaAlgo: 'Looking for something specific?',
+          escribanosAyuda: 'Write to us and we will help you find the right property.', hablarWa: 'Chat on WhatsApp',
+          sinFoto: 'No photo', reservada: 'Reserved', habTxt: 'bed.', banosTxt: 'baths', cargando: 'Loading…',
+          mostrando: 'Showing {n} of {t} properties', errorCat: 'The catalog could not be loaded. Check your connection and try again.' }
   };
   function idioma() { return leer(CLAVE_IDIOMA, 'es') === 'en' ? 'en' : 'es'; }
+  // Texto traducido para los scripts de cada página (catálogo, fichas). Reemplaza {n}, {t}… si se pasan.
+  window.CC_T = function (k, v) {
+    var s = (IDIOMA[idioma()][k] != null ? IDIOMA[idioma()][k] : (IDIOMA.es[k] != null ? IDIOMA.es[k] : k));
+    if (v) Object.keys(v).forEach(function (x) { s = s.split('{' + x + '}').join(v[x]); });
+    return s;
+  };
+  window.CC_IDIOMA = idioma;
   function aplicarIdioma(l) {
     var t = IDIOMA[l];
     document.documentElement.lang = l;
@@ -69,6 +100,7 @@
       var k = el.getAttribute('data-i18n-ph'); if (t[k] != null) el.setAttribute('placeholder', t[k]);
     });
     document.querySelectorAll('[data-set-idioma]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-set-idioma') === l)); });
+    document.dispatchEvent(new CustomEvent('cc-idioma', { detail: l }));
   }
 
   // ---------- Paneles ----------
