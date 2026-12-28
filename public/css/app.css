@@ -1144,3 +1144,37 @@ body { background: var(--negro); }
 .a-main h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 48px; height: 1px; background: #c9a96e; }
 .a-main .tabla th { background: #0b0b0b; color: #e7cf94; border-bottom: 1px solid #c9a96e; }
 .a-main .num b { color: #d9b96a; }
+
+/* ============ Cabeceras: foto horizontal detrás y listones negros transparentes ============ */
+/* Iconos de cabecera más gruesos */
+.btn-ico svg { width: 28px; height: 28px; stroke-width: 2.6 !important; }
+
+/* Foto horizontal detrás de la parte superior de cada página */
+body { position: relative; }
+body::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 320px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.25) 55%, rgba(0,0,0,0) 100%), url('/img/portada-patio-hd.jpg') center 40% / cover no-repeat;
+}
+/* Tema claro: cada enunciado sobre un listón negro transparente */
+:root[data-tema="claro"] main h1,
+:root[data-tema="claro"] main h2 {
+  display: inline-block;
+  max-width: 100%;
+  background: rgba(0,0,0,.72);
+  color: #f4f1ea;
+  padding: 6px 14px;
+  border-left: 3px solid #c9a96e;
+  border-radius: 0;
+  box-sizing: border-box;
+}
+:root[data-tema="claro"] .cab-sec h2::after,
+:root[data-tema="claro"] .a-main h2::after { display: none; }
+
+/* Página de contacto: tarjeta de agentes principales */
+.agentes-principales { margin: 0 0 18px; }
+.agentes-principales img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid #c9a96e; }
