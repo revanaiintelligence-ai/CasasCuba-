@@ -1052,3 +1052,47 @@ body.chat-pag { background: #121212; color: #f4ecd8; }
 @media (min-width: 900px) {
   .portada.hero .hero-botones { width: min(100%, 640px); }
 }
+
+/* ============ Estilo visual nuevo: negro y dorado (referencia del catálogo) ============ */
+:root[data-tema="oscuro"] {
+  --negro: #0b0b0b;
+  --negro-2: #141414;
+  --negro-3: #1d1d1d;
+  --linea: #3b3222;
+  --blanco: #f4f1ea;
+  --gris: #c4bdb0;
+  --oro: #d9b96a;
+  --oro-fuerte: #c9a96e;
+  --oro-osc: #b09160;
+  --oro-tenue: rgba(201, 169, 110, .12);
+  --cab-bg: rgba(8, 8, 8, .97);
+  --radio: 22px;
+  --sombra: 0 10px 28px rgba(0, 0, 0, .55);
+}
+body { background: var(--negro); }
+
+/* Cabecera y barra inferior */
+.cab { background: var(--cab-bg); border-bottom: 0; box-shadow: 0 1px 0 rgba(201,169,110,.55); }
+.barra-inferior { background: var(--cab-bg) !important; border-top: 1px solid rgba(201,169,110,.55); }
+.barra-inferior a, .barra-inferior button { color: var(--gris); font-size: .72rem; }
+.barra-inferior a[aria-current="page"], .barra-inferior button[aria-expanded="true"] { color: var(--oro); font-weight: 600; }
+
+/* Filtros: píldoras con borde dorado; la activa, dorada */
+.chip { border: 1.5px solid var(--oro-fuerte); background: transparent; color: var(--blanco); border-radius: 999px; }
+.chip[aria-pressed="true"] { background: linear-gradient(180deg, #e7cf94, #c9a96e); border-color: #e7cf94; color: #1a1510; }
+
+/* Tarjetas de propiedad: marco dorado, cuerpo negro, precio dorado */
+.tarjeta-prop { border: 1.5px solid var(--oro-fuerte); border-radius: 22px; background: var(--negro-2); box-shadow: var(--sombra); }
+.tarjeta-prop:hover { border-color: #e7cf94; }
+.tp-foto { border-radius: 20px 20px 0 0; overflow: hidden; }
+.tp-etq .etq-oro { background: linear-gradient(180deg, #e7cf94, #c9a96e); color: #1a1510; border: 0; font-weight: 700; padding: 4px 14px; }
+.tp-etq .etq { background: rgba(10,10,10,.8); color: var(--blanco); border: 1px solid rgba(201,169,110,.55); }
+.tp-cuerpo { background: var(--negro-2); }
+.tp-precio { color: var(--oro); font-size: 1.4rem; font-weight: 800; }
+.tp-titulo { color: var(--blanco); font-weight: 600; }
+.tp-ref { color: var(--oro); }
+.tp-ubic, .tp-datos { color: var(--gris); }
+
+/* Botones principales: dorado mate */
+.btn { border-radius: 999px; }
+.btn:not(.btn-sec):not(.btn-wa):not(.btn-peligro):not(.btn-ico) { background: linear-gradient(180deg, #e7cf94, #c9a96e); color: #1a1510; border-color: #e7cf94; }
