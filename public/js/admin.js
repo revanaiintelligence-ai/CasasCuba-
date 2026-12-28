@@ -541,6 +541,20 @@
         fld('condiciones_particulares', 'Condiciones particulares', p.condiciones_particulares, { tipo: 'textarea', filas: 3 }) +
         fld('observaciones', 'Observaciones adicionales', p.observaciones, { tipo: 'textarea', filas: 3, ayuda: 'Visible para los compradores. No escribas aquí notas internas.' }) +
       '</div></details>' +
+      '<details class="form-sec"><summary>5b. Versión en inglés (opcional)</summary><div class="form-cuerpo">' +
+        '<p class="ayuda ancho" style="margin:0">Si no escribes nada aquí, la ficha en inglés muestra el texto en español con aviso. Solo se muestra la versión en inglés cuando marques la casilla de revisión.</p>' +
+        fld('titulo_en', 'Título (inglés)', p.titulo_en, { ph: 'Ej.: 3-bedroom house with patio in Miramar' }) +
+        fld('referencias_localizacion_en', 'Referencias de localización (inglés)', p.referencias_localizacion_en, { tipo: 'textarea', filas: 2 }) +
+        fld('criterios_comerciales_en', 'Criterios comerciales (inglés)', p.criterios_comerciales_en, { tipo: 'textarea', filas: 2 }) +
+        fld('criterios_familiares_en', 'Criterios familiares (inglés)', p.criterios_familiares_en, { tipo: 'textarea', filas: 2 }) +
+        fld('condiciones_negociacion_en', 'Observaciones sobre la negociación (inglés)', p.condiciones_negociacion_en, { tipo: 'textarea', filas: 2 }) +
+        fld('descripcion_en', 'Descripción completa (inglés)', p.descripcion_en, { tipo: 'textarea', filas: 7 }) +
+        fld('caracteristicas_principales_en', 'Características principales (inglés)', p.caracteristicas_principales_en, { tipo: 'textarea', filas: 3 }) +
+        fld('ventajas_ubicacion_en', 'Ventajas de la ubicación (inglés)', p.ventajas_ubicacion_en, { tipo: 'textarea', filas: 3 }) +
+        fld('condiciones_particulares_en', 'Condiciones particulares (inglés)', p.condiciones_particulares_en, { tipo: 'textarea', filas: 3 }) +
+        fld('observaciones_en', 'Observaciones adicionales (inglés)', p.observaciones_en, { tipo: 'textarea', filas: 3 }) +
+        chkf('traduccion_revisada', 'Traducción revisada (mostrar en inglés)', p.traduccion_revisada) +
+      '</div></details>' +
       '<details class="form-sec" open id="sec-fotos"><summary>6. Fotografías</summary><div class="form-cuerpo">' +
         '<div class="subir"><label class="btn btn-sec" for="f-archivos">📷 Añadir fotos desde la galería</label><input id="f-archivos" type="file" accept="image/jpeg,image/png,image/webp" multiple>' +
         '<p class="ayuda">Puedes elegir varias a la vez (JPG, PNG o WebP). Se reducen automáticamente antes de subirse. Usa ◀ ▶ para cambiar el orden y ★ para la principal.</p><p class="progreso" id="prog"></p></div>' +
@@ -653,7 +667,10 @@
     if (o.whatsapp_override && CC.normalizarWhatsApp(o.whatsapp_override).length < 8) errs.push('El número de WhatsApp adicional no parece válido.');
     o.destacada = $('#f-destacada').checked;
     ['provincia', 'municipio', 'zona', 'direccion', 'referencias_localizacion', 'criterios_comerciales', 'criterios_familiares', 'condiciones_negociacion', 'agua', 'electricidad', 'climatizacion', 'mobiliario', 'seguridad', 'respaldo_energetico',
-      'descripcion', 'caracteristicas_principales', 'ventajas_ubicacion', 'condiciones_particulares', 'observaciones'].forEach(function (k) { o[k] = strOrNull(V(k)); });
+      'descripcion', 'caracteristicas_principales', 'ventajas_ubicacion', 'condiciones_particulares', 'observaciones',
+      'titulo_en', 'referencias_localizacion_en', 'criterios_comerciales_en', 'criterios_familiares_en', 'condiciones_negociacion_en',
+      'descripcion_en', 'caracteristicas_principales_en', 'ventajas_ubicacion_en', 'condiciones_particulares_en', 'observaciones_en'].forEach(function (k) { o[k] = strOrNull(V(k)); });
+    o.traduccion_revisada = $('#f-traduccion_revisada').checked;
     ['precio', 'habitaciones', 'banos', 'superficie_construida', 'superficie_terreno', 'plantas'].forEach(function (k) {
       var n = numOrNull(V(k));
       if (n !== null && (isNaN(n) || n < 0)) { errs.push('Revisa el número del campo «' + k.replace(/_/g, ' ') + '».'); n = null; }

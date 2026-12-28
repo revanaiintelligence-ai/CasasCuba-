@@ -755,6 +755,10 @@ body.chat-pag { background: #121212; color: #f4ecd8; }
 /* CHAT: barra superior arriba del todo, iconos más grandes */
 .chat-zona { display: flex; flex-direction: column; }
 .chat-barra-sup { order: -1; position: sticky; top: 0; z-index: 5; height: 34px; }
+.chat-idioma { display: inline-flex; flex: 0 0 auto; border: 1px solid #d4af37; border-radius: 999px; overflow: hidden; }
+.chat-idioma button { appearance: none; border: 0; background: transparent; color: #fff; font: 600 .62rem/1 Montserrat, sans-serif; letter-spacing: .08em; padding: 5px 9px; cursor: pointer; }
+.chat-idioma button[aria-pressed="true"] { background: #d4af37; color: #0b0b0b; }
+.chat-idioma button:focus-visible { outline: 2px solid #d4af37; outline-offset: -2px; }
 .chat-ico { width: 30px; height: 30px; }
 .chat-ico svg { width: 18px; height: 18px; }
 .chat-ico.chat-wa svg { width: 22px; height: 22px; }
@@ -1194,3 +1198,8 @@ body { background: var(--negro); }
 
 /* Portada: la foto va como imagen real detrás del velo */
 .portada.hero .portada-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; z-index: -2; }
+
+/* Ficha bilingüe: muestra el bloque del idioma activo (html[lang]) */
+html[lang="en"] [data-lang="es"] { display: none !important; }
+html:not([lang="en"]) [data-lang="en"] { display: none !important; }
+.aviso-trad { font-style: italic; opacity: .8; margin-top: .4rem; }
