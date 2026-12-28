@@ -136,7 +136,7 @@
     ['#/propiedades?estado=vendido', 'Propiedades vendidas'], ['#/propiedades?estado=alquilado', 'Propiedades alquiladas'],
     ['#/propiedades?estado=retirado', 'Propiedades retiradas'], ['-'],
     ['#/ubicaciones', 'Categorías y ubicaciones'], ['#/mapa', 'Mapa y ubicación exacta'], ['#/whatsapp', 'Configuración de WhatsApp'],
-    ['#/catalogo', 'Configuración del catálogo'], ['#/estadisticas', 'Estadísticas'], ['#/uso-chat', 'Uso del chat'], ['#/contenido', 'Contenido del sitio'], ['-'],
+    ['#/catalogo', 'Configuración del catálogo'], ['#/estadisticas', 'Estadísticas'], ['#/uso-chat', 'Uso del chat'], ['#/contenido', 'Contenido del sitio'], ['#/compartir', 'Compartir el sitio'], ['-'],
     ['/admin/solicitudes/?tipo=publicar', 'Solicitudes de vendedores'], ['/admin/solicitudes/?tipo=comprar', 'Solicitudes de compradores'],
     ['/admin/solicitudes/?tipo=valoracion', 'Comentarios y valoraciones'], ['/admin/solicitudes/', 'Todas las solicitudes'], ['-'], ['/admin/blog/', 'Blog y artículos'], ['/admin/visitas/', 'Visitas del sitio']
   ];
@@ -171,7 +171,7 @@
       nueva: function () { return vistaForm(null); },
       editar: function () { return vistaForm(seg[1]); },
       propiedades: function () { return vistaLista(p); },
-      ubicaciones: vistaUbicaciones, mapa: vistaMapa, whatsapp: vistaWhatsApp, catalogo: vistaCatalogo, estadisticas: vistaEstadisticas, 'uso-chat': vistaUsoChat, contenido: vistaContenido
+      ubicaciones: vistaUbicaciones, mapa: vistaMapa, whatsapp: vistaWhatsApp, catalogo: vistaCatalogo, estadisticas: vistaEstadisticas, 'uso-chat': vistaUsoChat, contenido: vistaContenido, compartir: vistaCompartir
     };
     var f = vistas[seg[0]] || vistas.panel;
     Promise.resolve().then(f).catch(function (err) { fallo(err); vista.innerHTML = '<p class="aviso-config">No se pudo cargar esta pantalla: ' + e(err.message) + '</p>'; });
@@ -972,6 +972,40 @@ var BLOG_ARTICULOS = [{"ruta": "/blog/assess-home-construction-condition-before-
     return sb.storage.from('fotos').getPublicUrl(ruta).data.publicUrl;
   }
   function archivoDe(id) { var i = document.getElementById(id); return i && i.files && i.files[0] ? i.files[0] : null; }
+
+  // ---------------------------------------------------------------- compartir el sitio
+  async function vistaCompartir() {
+    var url = origen() + '/';
+    var imagen = origen() + '/img/portada-patio-hd.jpg';
+    var canal = G.cfg.whatsapp_canal || '';
+    var texto = 'CasasCuba Real Estate · Gestión inmobiliaria en Cuba.\nPropiedades verificadas y gestión profesional.\nExplore nuestro catálogo: ' + url;
+    var enc = encodeURIComponent;
+    $('#vista').innerHTML = '<h1>Compartir el sitio</h1>' +
+      '<p class="peq">Comparta la portada y el enlace en sus canales. Cada botón abre la red correspondiente; el enlace y el texto se copian con un clic.</p>' +
+      '<div class="panel-bloque"><h2>Portada</h2><div class="comp-vista"><img src="/img/portada-patio-hd.jpg" alt="Portada de CasasCuba"></div>' +
+        '<p style="margin-top:12px"><a class="btn btn-sec" href="' + e(imagen) + '" download>Descargar imagen de la portada</a></p></div>' +
+      '<div class="panel-bloque"><h2>Enlace del sitio</h2>' +
+        '<div class="f-linea"><div><label for="c-url">Enlace (copiable)</label><input id="c-url" readonly value="' + e(url) + '"></div>' +
+        '<div><button class="btn btn-sec" id="c-copiar-url" type="button">Copiar enlace</button></div></div></div>' +
+      '<div class="panel-bloque"><h2>Texto para compartir</h2><p class="peq">Incluye el enlace; cópielo tal cual para Facebook, Revolico, Instagram o donde lo necesite.</p>' +
+        '<textarea id="c-texto" rows="4" readonly>' + e(texto) + '</textarea>' +
+        '<p style="margin-top:12px"><button class="btn" id="c-copiar-texto" type="button">Copiar texto con enlace</button></p></div>' +
+      '<div class="panel-bloque"><h2>Canales</h2><div class="comp-canales">' +
+        '<a class="btn btn-sec" target="_blank" rel="noopener" href="' + e('https://wa.me/?text=' + enc(texto)) + '">WhatsApp (chats y estados)</a>' +
+        '<a class="btn btn-sec" target="_blank" rel="noopener" href="' + e('https://www.facebook.com/sharer/sharer.php?u=' + enc(url)) + '">Facebook</a>' +
+        (canal
+          ? '<button class="btn btn-sec" id="c-canal" type="button">Canal de WhatsApp (copia el texto y abre el canal)</button>'
+          : '<p class="aviso-config">Para el canal de WhatsApp, guarde su enlace en Configuración de WhatsApp.</p>') +
+        '<a class="btn btn-sec" target="_blank" rel="noopener" href="' + e('mailto:?subject=' + enc('CasasCuba Real Estate') + '&body=' + enc(texto)) + '">Correo electrónico</a>' +
+        '<button class="btn btn-sec" id="c-copiar-ig" type="button">Instagram (copia el texto)</button>' +
+        '<button class="btn btn-sec" id="c-copiar-rev" type="button">Revolico (copia el texto)</button>' +
+      '</div><p class="mini" style="margin-top:12px">Instagram no permite compartir enlaces desde esta página: descargue la imagen, súbala como publicación y pegue el texto en la descripción.</p></div>';
+    $('#c-copiar-url').addEventListener('click', function () { copiar(url).then(function () { toast('Enlace copiado.'); }, fallo); });
+    $('#c-copiar-texto').addEventListener('click', function () { copiar(texto).then(function () { toast('Texto copiado.'); }, fallo); });
+    $('#c-copiar-ig').addEventListener('click', function () { copiar(texto).then(function () { toast('Texto copiado. Péguelo en Instagram.'); }, fallo); });
+    $('#c-copiar-rev').addEventListener('click', function () { copiar(texto).then(function () { toast('Texto copiado. Péguelo en Revolico.'); }, fallo); });
+    if (canal) $('#c-canal').addEventListener('click', function () { copiar(texto).then(function () { toast('Texto copiado. Se abre el canal.'); window.open(canal, '_blank', 'noopener'); }, fallo); });
+  }
 
   async function vistaContenido() {
     var s = await leerSitio();
