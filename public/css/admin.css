@@ -95,3 +95,15 @@ a.num:hover { border-color: var(--oro); text-decoration: none; }
 #toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 200; display: grid; gap: 8px; width: min(440px, 92vw); pointer-events: none; }
 #toast div { background: #1f1f1f; border: 1px solid var(--oro-osc); border-radius: 8px; padding: 12px 16px; box-shadow: var(--sombra); }
 #toast div.err { border-color: var(--rojo); background: #2a1512; }
+
+/* Página Visitas */
+.visitas .visitas-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.visitas .visitas-controles .btn { margin: 0; }
+.visitas .nota { margin: 8px 0 16px; }
+.visitas section { margin-bottom: 24px; }
+.visitas section h2 { margin: 0 0 10px; font-size: 1.1rem; }
+.visitas .tabla-wrap { overflow-x: auto; }
+.visitas table { width: 100%; border-collapse: collapse; }
+.visitas th, .visitas td { padding: 8px 10px; border-bottom: 1px solid var(--linea); text-align: left; }
+.visitas th.cifra, .visitas td.cifra { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.visitas svg { display: block; max-width: 100%; height: auto; }
