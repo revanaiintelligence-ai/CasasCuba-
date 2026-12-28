@@ -36,6 +36,15 @@ function tabla(titulo, filas, clave, total) {
     '</th><th class="cifra">Visitas</th><th class="cifra">%</th></tr></thead><tbody>' + cuerpo + '</tbody></table></div></section>';
 }
 
+function tablaPaginas(filas, total) {
+  if (!filas.length) return '<section><h2>A qué páginas entran</h2><p class="nota">Sin datos todavía.</p></section>';
+  const cuerpo = filas.map((f) => {
+    const pct = total ? Math.round((f.visitas / total) * 100) : 0;
+    return '<tr><td>' + esc(f.pagina) + '</td><td class="cifra">' + numero(f.visitas) + '</td><td class="cifra">' + pct + '%</td></tr>';
+  }).join('');
+  return '<section><h2>A qué páginas entran</h2><div class="tabla-wrap"><table><thead><tr><th>Página</th><th class="cifra">Visitas</th><th class="cifra">%</th></tr></thead><tbody>' + cuerpo + '</tbody></table></div></section>';
+}
+
 function pintar(datos, dias) {
   const botones = [7, 30, 90].map((n) =>
     '<button class="btn btn-sec btn-peq" data-dias="' + n + '"' + (n === dias ? ' aria-pressed="true"' : '') + '>' + n + ' días</button>').join(' ');
@@ -48,6 +57,7 @@ function pintar(datos, dias) {
     '<section><h2>Visitas por día</h2>' + grafica(datos.diario) + '</section>' +
     tabla('De dónde vienen', datos.origenes, 'fuente', datos.total) +
     tabla('Desde qué países', datos.paises, 'pais', datos.total) +
+    tablaPaginas(datos.paginas || [], datos.total) +
     '<p class="nota">Los datos se actualizan al cargar la página. Para más detalle, abra el panel de Cloudflare Web Analytics.</p>' +
     '</main>';
   app.querySelectorAll('[data-dias]').forEach((b) => b.addEventListener('click', () => cargar(Number(b.dataset.dias))));
