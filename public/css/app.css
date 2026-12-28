@@ -1096,3 +1096,51 @@ body { background: var(--negro); }
 /* Botones principales: dorado mate */
 .btn { border-radius: 999px; }
 .btn:not(.btn-sec):not(.btn-wa):not(.btn-peligro):not(.btn-ico) { background: linear-gradient(180deg, #e7cf94, #c9a96e); color: #1a1510; border-color: #e7cf94; }
+
+/* ============ Tema claro: listones negros y cintas doradas finas ============ */
+:root[data-tema="claro"] .cab,
+:root[data-tema="claro"] .a-top {
+  background: #0b0b0b; color: #f4f1ea; border-bottom: 0; box-shadow: 0 1px 0 #c9a96e;
+}
+:root[data-tema="claro"] .cab .marca-texto, :root[data-tema="claro"] .cab-nav a,
+:root[data-tema="claro"] .a-top .marca-texto, :root[data-tema="claro"] .a-top a { color: #f4f1ea; }
+:root[data-tema="claro"] .cab .marca-texto em, :root[data-tema="claro"] .a-top .marca-texto em { color: #d9b96a; }
+:root[data-tema="claro"] .cab .btn-ico, :root[data-tema="claro"] .a-top .btn-ico { color: #f4f1ea; border-color: #c9a96e; }
+:root[data-tema="claro"] .barra-inferior { background: #0b0b0b !important; border-top: 1px solid #c9a96e; }
+:root[data-tema="claro"] .barra-inferior a, :root[data-tema="claro"] .barra-inferior button { color: #c9b58a; }
+:root[data-tema="claro"] .barra-inferior a[aria-current="page"] { color: #e7cf94; }
+:root[data-tema="claro"] .a-nav { background: #0b0b0b; border-right: 1px solid #c9a96e; }
+:root[data-tema="claro"] .a-nav a { color: #f4f1ea; }
+:root[data-tema="claro"] .a-nav a.activo { color: #e7cf94; border-left-color: #c9a96e; background: rgba(201,169,110,.12); }
+
+/* Títulos de sección: cinta fina dorada bajo el texto */
+:root[data-tema="claro"] .cab-sec h2 { position: relative; padding-bottom: 10px; }
+:root[data-tema="claro"] .cab-sec h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 56px; height: 1px; background: #c9a96e; }
+
+/* Filtros y píldoras: negro con borde dorado fino; activa, dorada */
+:root[data-tema="claro"] .chip { background: #0b0b0b; color: #f4f1ea; border: 1px solid #c9a96e; }
+:root[data-tema="claro"] .chip[aria-pressed="true"] { background: linear-gradient(180deg, #e7cf94, #c9a96e); color: #0b0b0b; }
+:root[data-tema="claro"] .filtros { background: #0b0b0b; border: 1px solid #c9a96e; color: #f4f1ea; }
+:root[data-tema="claro"] .filtros .chk, :root[data-tema="claro"] .filtros label { color: #f4f1ea; }
+
+/* Tarjetas: listón negro bajo la foto con precio dorado */
+:root[data-tema="claro"] .tarjeta-prop { background: #0b0b0b; border: 1px solid #c9a96e; box-shadow: 0 8px 22px rgba(20,17,12,.18); }
+:root[data-tema="claro"] .tp-cuerpo { background: #0b0b0b; border-top: 1px solid #c9a96e; }
+:root[data-tema="claro"] .tp-precio { color: #d9b96a; }
+:root[data-tema="claro"] .tp-titulo { color: #f4f1ea; }
+:root[data-tema="claro"] .tp-ubic, :root[data-tema="claro"] .tp-datos { color: #c4bdb0; }
+:root[data-tema="claro"] .tp-ref { color: #d9b96a; }
+:root[data-tema="claro"] .tp-etq .etq { background: #0b0b0b; color: #f4f1ea; border: 1px solid #c9a96e; }
+/* Etiqueta de operación en la esquina: siempre dorada */
+.tp-etq .etq-oro { background: linear-gradient(180deg, #e7cf94, #c9a96e) !important; color: #0b0b0b !important; border: 0 !important; }
+
+/* Botones secundarios negros con borde dorado; principales dorados */
+:root[data-tema="claro"] .btn-sec { background: #0b0b0b; color: #f4f1ea; border: 1px solid #c9a96e; }
+:root[data-tema="claro"] .btn-sec:hover { color: #e7cf94; }
+
+/* Panel de administración: encabezados, botón de publicar y tablas */
+.a-top .btn-publicar, .btn-publicar { background: linear-gradient(180deg, #e7cf94, #c9a96e); color: #0b0b0b; border: 0; }
+.a-main h1, .a-main h2 { position: relative; padding-bottom: 8px; }
+.a-main h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 48px; height: 1px; background: #c9a96e; }
+.a-main .tabla th { background: #0b0b0b; color: #e7cf94; border-bottom: 1px solid #c9a96e; }
+.a-main .num b { color: #d9b96a; }
