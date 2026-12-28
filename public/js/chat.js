@@ -15,6 +15,22 @@
   var btnRefrescar = document.getElementById('chat-refrescar');
   var cuota = document.getElementById('chat-cuota');
   var restantes = null;
+  // Idioma de respuesta del asistente (lo elige el cliente; se recuerda en este navegador).
+  var idioma = 'es';
+  try { if (localStorage.getItem('cc-chat-idioma') === 'en') idioma = 'en'; } catch (e) {}
+  var botonesIdioma = document.querySelectorAll('.chat-idioma [data-idioma]');
+  function pintarIdioma() {
+    botonesIdioma.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-idioma') === idioma)); });
+    campo.placeholder = idioma === 'en' ? 'Type your question' : 'Escriba su consulta';
+  }
+  botonesIdioma.forEach(function (b) {
+    b.addEventListener('click', function () {
+      idioma = b.getAttribute('data-idioma');
+      try { localStorage.setItem('cc-chat-idioma', idioma); } catch (e) {}
+      pintarIdioma();
+    });
+  });
+  pintarIdioma();
   var MAX_DIA = 5;
 
   // Muestra cuántas preguntas le quedan hoy al cliente; si no quedan, bloquea el envío.
@@ -182,7 +198,7 @@
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mensaje: texto })
+      body: JSON.stringify({ mensaje: texto, idioma: idioma })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (datos) { return { ok: r.ok, status: r.status, datos: datos }; });
     }).then(function (res) {
