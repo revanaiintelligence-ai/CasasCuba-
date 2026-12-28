@@ -3,6 +3,7 @@ const ENV = window.CC_ENV || {};
 const app = document.getElementById('app');
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PANEL_CF = 'https://dash.cloudflare.com/c4e5c1719d34e6d1c975472ed98c0aa8/web-analytics';
 const numero = (n) => Number(n || 0).toLocaleString('es-CU');
 const fechaCorta = (s) => { const [a, m, d] = String(s).split('-'); return d && m ? d + '/' + m : s; };
 
@@ -41,7 +42,7 @@ function pintar(datos, dias) {
   app.innerHTML =
     '<header class="a-top"><a class="btn btn-sec btn-peq" href="/admin/">← Panel</a><span class="marca-texto">Visitas <em style="font-style:normal">del sitio</em></span><span class="sp"></span></header>' +
     '<main class="a-main" style="padding:16px;max-width:900px;margin:0 auto">' +
-    '<p>' + botones + '</p>' +
+    '<p>' + botones + ' <a class="btn btn-sec btn-peq" href="' + PANEL_CF + '" target="_blank" rel="noopener">Ver en Cloudflare Analytics ↗</a></p>' +
     '<p class="nota">Cargas de página registradas por Cloudflare Web Analytics en los últimos ' + dias + ' días (' +
     esc(fechaCorta((datos.rango || {}).desde ? datos.rango.desde.slice(0, 10) : '')) + ' a hoy). Total: <strong>' + numero(datos.total) + '</strong>.</p>' +
     '<section><h2>Visitas por día</h2>' + grafica(datos.diario) + '</section>' +
