@@ -1001,7 +1001,7 @@ body.chat-pag { background: #121212; color: #f4ecd8; }
   gap: 14px;
   text-align: center;
   color: #f4f1ea;
-  background: #1a1510 url('/img/portada-patio.jpg') center 40% / cover no-repeat;
+  background: #1a1510 url('/img/portada-patio-hd.jpg') center 40% / cover no-repeat;
   overflow: hidden;
   isolation: isolate;
 }
@@ -1039,3 +1039,6 @@ body.chat-pag { background: #121212; color: #f4ecd8; }
   .portada.hero .hero-botones { flex-direction: row; width: min(100%, 880px); }
   .portada.hero .hero-btn { flex: 1; }
 }
+
+/* Logotipo oficial en la portada */
+.portada.hero .hero-logo { display: block; width: min(78vw, 380px); height: auto; margin: 0 auto 4px; filter: drop-shadow(0 2px 12px rgba(0,0,0,.45)); }
