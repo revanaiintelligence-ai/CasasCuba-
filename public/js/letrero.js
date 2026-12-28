@@ -8,13 +8,15 @@
   };
   var i = 0;
   function idioma() {
-    try { return localStorage.getItem('cc-idioma') === 'en' ? 'en' : 'es'; } catch (e) { return 'es'; }
+    // Las preferencias se guardan en JSON (p. ej. "en"), así que hay que leerlas con JSON.parse.
+    try { return JSON.parse(localStorage.getItem('cc-idioma')) === 'en' ? 'en' : 'es'; } catch (e) { return 'es'; }
   }
   function mostrar() {
     var lista = frases[idioma()];
     el.textContent = lista[i % lista.length];
   }
   mostrar();
+  document.addEventListener('cc-idioma', mostrar);
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   setInterval(function () {
     el.classList.add('oculto');
