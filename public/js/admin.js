@@ -474,9 +474,10 @@
 
   async function vistaForm(id) {
     var p = {};
-    FORM = { id: id, fotos: [], quitadas: [], ocupado: false };
+    FORM = { id: id, fotos: [], quitadas: [], ocupado: false, renders: { comercial: null, familiar: null } };
     if (id) {
       p = chk(await sb.from('propiedades').select('*,fotos(*)').eq('id', id).single()).data;
+      FORM.prevRenders = { comercial: p.render_comercial_path, familiar: p.render_familiar_path };
       (p.fotos || []).sort(function (a, b) { return (a.orden || 0) - (b.orden || 0); }).forEach(function (f) {
         FORM.fotos.push({ key: f.id, id: f.id, path: f.path, thumb_path: f.thumb_path, url: CC.fotoUrl(ENV.supabaseUrl, f.thumb_path || f.path), principal: !!f.principal });
       });
@@ -501,12 +502,12 @@
         fld('whatsapp_override', 'Otro número de WhatsApp (opcional)', p.whatsapp_override, { tipo: 'tel', ph: '+53 5xxxxxxx', ayuda: 'Si lo rellenas, tiene prioridad sobre el del representante.' }) +
         chkf('destacada', 'Mostrar como destacada en el inicio', p.destacada) +
       '</div></details>' +
-      '<details class="form-sec" open><summary>2. Ubicación</summary><div class="form-cuerpo"><p class="ayuda ancho" style="margin:0">Los campos de ubicación se muestran en la ficha pública. Los criterios comerciales y familiares son de uso interno y no se muestran.</p>' +
+      '<details class="form-sec" open><summary>2. Ubicación</summary><div class="form-cuerpo"><p class="ayuda ancho" style="margin:0">Los campos de ubicación, los criterios comerciales y los familiares se muestran en la ficha pública y se usan en el texto para redes.</p>' +
         fld('provincia', 'Provincia', p.provincia, { list: 'dl-prov' }) + fld('municipio', 'Municipio', p.municipio, { list: 'dl-mun' }) + fld('zona', 'Zona o reparto', p.zona, { list: 'dl-zona' }) +
         fld('direccion', 'Dirección o ubicación descriptiva', p.direccion, { tipo: 'textarea', filas: 2, ayuda: 'Se muestra en la ficha pública. No escribas datos privados del propietario.' }) +
         fld('referencias_localizacion', 'Referencias de localización', p.referencias_localizacion, { tipo: 'textarea', filas: 2, ayuda: 'Ej.: cerca del parque, a 2 cuadras de la avenida…' }) +
-        fld('criterios_comerciales', 'Criterios comerciales', p.criterios_comerciales, { tipo: 'textarea', filas: 2, ayuda: 'Uso interno: precio de referencia, plazos, margen de negociación, perfil de comprador.' }) +
-        fld('criterios_familiares', 'Criterios familiares', p.criterios_familiares, { tipo: 'textarea', filas: 2, ayuda: 'Uso interno: escuelas cercanas, seguridad del barrio, espacio para niños o personas mayores.' }) +
+        fld('criterios_comerciales', 'Criterios comerciales', p.criterios_comerciales, { tipo: 'textarea', filas: 2, ayuda: 'Se muestra en la ficha pública y en el texto para redes. Ej.: apta para inversión, precio negociable, entrega rápida.' }) +
+        fld('criterios_familiares', 'Criterios familiares', p.criterios_familiares, { tipo: 'textarea', filas: 2, ayuda: 'Se muestra en la ficha pública y en el texto para redes. Ej.: cerca de escuelas, barrio tranquilo, espacio para niños.' }) +
       '</div></details>' +
       '<details class="form-sec" open><summary>3. Información económica</summary><div class="form-cuerpo">' +
         fld('precio', 'Precio solicitado', p.precio, { tipo: 'number' }) +
@@ -545,6 +546,14 @@
         '<p class="ayuda">Puedes elegir varias a la vez (JPG, PNG o WebP). Se reducen automáticamente antes de subirse. Usa ◀ ▶ para cambiar el orden y ★ para la principal.</p><p class="progreso" id="prog"></p></div>' +
         '<button type="button" class="btn btn-sec btn-peq" id="b-calidad">🔍 Revisar calidad de fotos</button><p class="ayuda" id="calidad-info"></p>' +
         '<div class="fotos-grid" id="fotos-grid"></div>' +
+        '<div class="renders"><h3>Renders ilustrativos (opcional)</h3><p class="ayuda">Una imagen modernizada por criterio. Aparece en el catálogo y en la ficha con la leyenda «Recreación ilustrativa». No sustituye las fotos reales. JPG, PNG o WebP, máximo 5 MB.</p>' +
+        ['comercial', 'familiar'].map(function (c) {
+          var etiq = c === 'comercial' ? 'Render criterio comercial' : 'Render criterio familiar';
+          var actual = c === 'comercial' ? p.render_comercial_path : p.render_familiar_path;
+          return '<div class="f-linea"><div><label for="f-render-' + c + '">' + etiq + '</label><input id="f-render-' + c + '" type="file" accept="image/jpeg,image/png,image/webp">' +
+            '<p class="ayuda" id="render-info-' + c + '">' + (actual ? 'Tiene render guardado.' : 'Sin render.') + '</p>' +
+            '<label class="chk"><input type="checkbox" id="f-render-quitar-' + c + '"> Quitar render actual</label></div></div>';
+        }).join('') + '</div>' +
         fld('enlaces_fotos', 'Enlaces a carpetas externas de fotografías (opcional)', (p.enlaces_fotos || []).join('\n'), { tipo: 'textarea', filas: 2, ayuda: 'Un enlace por línea (Google Drive, Dropbox…). Aparecen en la ficha como "Más fotografías".' }) +
         fld('enlaces_videos', 'Enlaces de videos (opcional)', (p.enlaces_videos || []).join('\n'), { tipo: 'textarea', filas: 2, ayuda: 'Un enlace por línea (YouTube, Google Drive, Dropbox…). Aparecen en la ficha como "Videos".' }) +
       '</div></details>' +
@@ -558,6 +567,9 @@
 
     pintarFotos();
     $('#f-archivos').addEventListener('change', onArchivos);
+    ['comercial', 'familiar'].forEach(function (c) {
+      $('#f-render-' + c).addEventListener('change', function (ev) { FORM.renders[c] = ev.target.files && ev.target.files[0] || null; });
+    });
     $('#fotos-grid').addEventListener('click', onFotoAcc);
     $('#b-calidad').addEventListener('click', revisarCalidad);
     $('#b-guardar').addEventListener('click', function () { guardar(false); });
@@ -696,6 +708,7 @@
       else res = chk(await sb.from('propiedades').insert(r.fila).select().single());
       var prop = res.data; FORM.id = prop.id; FORM.ref = prop.referencia;
       await sincronizarFotos(prop.id, prog);
+      await sincronizarRenders(prop.id, prog);
       prog.textContent = '';
       if (publicar || esPublica(prop)) mostrarExito(prop);
       else { toast('Guardado: ' + prop.referencia + ' (' + CC.ESTADOS[prop.estado] + ').'); location.hash = '#/propiedades?estado=' + prop.estado; }
@@ -703,6 +716,29 @@
       fallo(x); err.textContent = 'No se pudo completar el guardado: ' + x.message + (FORM.id ? ' Los datos ya guardados se conservan; puedes reintentar.' : '');
     } finally {
       FORM.ocupado = false; $$('.barra-guardar .btn').forEach(function (b) { b.disabled = false; });
+    }
+  }
+
+  var TIPOS_RENDER = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  async function sincronizarRenders(propId, prog) {
+    for (var c of ['comercial', 'familiar']) {
+      var col = 'render_' + c + '_path', quitar = !!($('#f-render-quitar-' + c) && $('#f-render-quitar-' + c).checked), archivo = FORM.renders[c];
+      if (!archivo && !quitar) continue;
+      var previo = (FORM.prevRenders || {})[c];
+      if (archivo) {
+        var ext = TIPOS_RENDER[archivo.type];
+        if (!ext) throw new Error('El render debe ser JPG, PNG o WebP.');
+        if (archivo.size > 5 * 1024 * 1024) throw new Error('El render supera 5 MB. Reduzca su tamaño e intente de nuevo.');
+        prog.textContent = 'Subiendo render ' + c + '…';
+        var ruta = propId + '/renders/' + c + '-' + uid() + '.' + ext;
+        chk(await sb.storage.from('fotos').upload(ruta, archivo, { contentType: archivo.type, cacheControl: '31536000', upsert: false }));
+        chk(await sb.from('propiedades').update({ [col]: ruta }).eq('id', propId));
+        if (previo) { try { await sb.storage.from('fotos').remove([previo]); } catch (x) { console.warn(x); } }
+      } else if (quitar) {
+        chk(await sb.from('propiedades').update({ [col]: null }).eq('id', propId));
+        if (previo) { try { await sb.storage.from('fotos').remove([previo]); } catch (x) { console.warn(x); } }
+      }
+      FORM.renders[c] = null;
     }
   }
 

@@ -978,3 +978,13 @@ body.chat-pag { background: #121212; color: #f4ecd8; }
 /* Icono del canal de WhatsApp en el chat: oculto hasta que haya un enlace guardado */
 .chat-ico[hidden], .btn-ico[hidden] { display: none; }
 .btn-ico-wa { background: #25d366; border-color: #25d366; color: #fff; }
+
+/* Renders ilustrativos: catálogo y ficha */
+.tp-vistas { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0; }
+.tp-vista { min-height: 32px; padding: 0 10px; border: 1px solid var(--linea); background: var(--superficie); color: inherit; border-radius: 8px; font-size: .8rem; cursor: pointer; }
+.tp-vista.on, .tp-vista[aria-pressed="true"] { border-color: var(--oro); color: var(--oro); }
+.tp-leyenda { font-size: .78rem; color: var(--gris); margin: 4px 12px 0; }
+.renders-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.renders-grid figure { margin: 0; }
+.renders-grid img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 12px; border: 1px solid var(--linea); }
+.renders-grid figcaption { font-size: .85rem; color: var(--gris); margin-top: 6px; }

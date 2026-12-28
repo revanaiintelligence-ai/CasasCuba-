@@ -30,8 +30,16 @@
 
   function tarjeta(p) {
     var f = p.fotos && p.fotos[0];
-    var img = f ? '<img src="' + e(CC.fotoUrl(ENV.supabaseUrl, f.thumb_path || f.path)) + '" alt="' + e(p.titulo) + '" loading="lazy" decoding="async">'
+    var rc = p.render_comercial_path ? CC.fotoUrl(ENV.supabaseUrl, p.render_comercial_path) : '';
+    var rf = p.render_familiar_path ? CC.fotoUrl(ENV.supabaseUrl, p.render_familiar_path) : '';
+    var fotoSrc = f ? CC.fotoUrl(ENV.supabaseUrl, f.thumb_path || f.path) : (rc || rf);
+    var img = fotoSrc ? '<img src="' + e(fotoSrc) + '" alt="' + e(p.titulo) + '" loading="lazy" decoding="async">'
                 : '<div class="tp-sin">' + CC_T('sinFoto') + '</div>';
+    var vistas = (rc || rf) ? '<div class="tp-vistas" role="group" aria-label="Ver foto o render">' +
+        (f ? '<button type="button" class="tp-vista" aria-pressed="' + (!!f) + '" data-src="' + e(fotoSrc) + '" data-tipo="foto">' + CC_T('verFoto') + '</button>' : '') +
+        (rc ? '<button type="button" class="tp-vista" aria-pressed="' + (!f) + '" data-src="' + e(rc) + '" data-tipo="render">' + CC_T('verRenderC') + '</button>' : '') +
+        (rf ? '<button type="button" class="tp-vista" aria-pressed="false" data-src="' + e(rf) + '" data-tipo="render">' + CC_T('verRenderF') + '</button>' : '') +
+        '</div><p class="tp-leyenda"' + (f ? ' hidden' : '') + '>' + CC_T('rendLey') + '</p>' : '';
     var etq = '<span class="etq etq-oro">' + e(CC.OPERACIONES[p.operacion] || '') + '</span>' +
       (p.estado === 'reservado' ? '<span class="etq">' + CC_T('reservada') + '</span>' : '');
     var datos = [];
@@ -47,7 +55,7 @@
         '<h3 class="tp-titulo">' + e(p.titulo) + '</h3>' +
         '<p class="tp-ubic">' + e(CC.ubicacionCorta(p)) + '</p>' +
         '<div class="tp-datos">' + datos.map(function (d) { return '<span>' + e(d) + '</span>'; }).join('') + '</div>' +
-      '</div></a>' + fav + '</div>';
+      '</div></a>' + vistas + fav + '</div>';
   }
 
   // ---------- Filtros ----------
@@ -197,6 +205,15 @@
     $('f-provincia').addEventListener('change', poblarMunicipios);
     $('f-municipio').addEventListener('change', poblarZonas);
     $('filtros').addEventListener('submit', function (ev) { ev.preventDefault(); buscar(true); });
+    $('rejilla').addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('.tp-vista');
+      if (!b) return;
+      ev.preventDefault();
+      var wrap = b.closest('.tarjeta-wrap'), img = wrap && wrap.querySelector('.tp-foto img');
+      if (img && b.getAttribute('data-src')) img.src = b.getAttribute('data-src');
+      wrap.querySelectorAll('.tp-vista').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+      var ley = wrap.querySelector('.tp-leyenda'); if (ley) ley.hidden = b.getAttribute('data-tipo') !== 'render';
+    });
     $('f-buscar').addEventListener('submit', function (ev) { ev.preventDefault(); buscar(true); document.getElementById('catalogo').scrollIntoView(); });
     $('f-orden').addEventListener('change', function () { buscar(true); });
     $('f-tipo').addEventListener('change', function () { marcarChips(); buscar(true); });
