@@ -215,7 +215,13 @@
 // Medición de visitas (Cloudflare Web Analytics): sin cookies, solo en páginas públicas (no en el panel).
 (function () {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  // Este navegador queda sin medir al abrir el panel (/admin); ?medir=1 lo vuelve a medir.
+  try {
+    if (location.pathname.indexOf('/admin') === 0) localStorage.setItem('cc-no-medir', '1');
+    if (new URLSearchParams(location.search).get('medir') === '1') localStorage.removeItem('cc-no-medir');
+  } catch (e) {}
   if (location.pathname.indexOf('/admin') === 0) return;
+  try { if (localStorage.getItem('cc-no-medir') === '1') return; } catch (e) {}
   var s = document.createElement('script');
   s.defer = true;
   s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
