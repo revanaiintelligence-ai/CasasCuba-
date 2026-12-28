@@ -163,7 +163,7 @@
     var q = new URLSearchParams();
     q.set('select',
       'id,referencia,titulo,tipo,operacion,estado,destacada,provincia,municipio,zona,precio,moneda,' +
-      'habitaciones,banos,superficie_construida,publicada_at,fotos(path,thumb_path,principal,orden)');
+      'habitaciones,banos,superficie_construida,publicada_at,render_comercial_path,render_familiar_path,fotos(path,thumb_path,principal,orden)');
     q.set('fotos.order', 'principal.desc,orden.asc');
     q.set('fotos.limit', '1');
     q.append('estado', 'in.(' + ESTADOS_CATALOGO.join(',') + ')');
