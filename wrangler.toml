@@ -29,3 +29,8 @@ SUPABASE_URL = "https://vbteampqboecmibwcuvo.supabase.co"
 # Servicio de IA (AIProvider). Su token está en secretos, nunca aquí.
 AIPROVIDER_URL = "https://aiprovider.cubacasas911.workers.dev"
 SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZidGVhbXBxYm9lY21pYndjdXZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0Nzc4MjEsImV4cCI6MjExMzA1MzgyMX0.uOy3U73aL6ur9YI3896U4RPHUT4BpGUgQeBYo2F7GTQ"
+
+# Registros y errores del Worker visibles en Cloudflare (Workers Observability).
+[observability]
+enabled = true
+head_sampling_rate = 1
