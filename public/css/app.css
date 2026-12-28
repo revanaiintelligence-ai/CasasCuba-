@@ -1178,3 +1178,25 @@ body::before {
 /* Página de contacto: tarjeta de agentes principales */
 .agentes-principales { margin: 0 0 18px; }
 .agentes-principales img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid #c9a96e; }
+
+/* Tema claro: barra superior clara, con línea dorada fina y iconos oscuros bien visibles */
+:root[data-tema="claro"] .cab,
+:root[data-tema="claro"] .a-top {
+  background: var(--cab-bg);
+  color: var(--blanco);
+  border-bottom: 0;
+  box-shadow: 0 1px 0 #c9a96e;
+}
+:root[data-tema="claro"] .cab .marca-texto,
+:root[data-tema="claro"] .cab-nav a,
+:root[data-tema="claro"] .a-top .marca-texto,
+:root[data-tema="claro"] .a-top a { color: var(--blanco); }
+:root[data-tema="claro"] .cab .marca-texto em,
+:root[data-tema="claro"] .a-top .marca-texto em { color: var(--oro); }
+:root[data-tema="claro"] .cab .btn-ico,
+:root[data-tema="claro"] .a-top .btn-ico { background: #ffffff; color: #171511; border: 1.5px solid #c9a96e; }
+
+/* Foto horizontal debajo de la barra superior, en cada página */
+body::before { top: 66px; height: 260px; background-position: center, center 50%; }
+@media (max-width: 720px) { body::before { top: 60px; height: 220px; } }
+.portada.hero { background-position: center 50% !important; }
