@@ -30,19 +30,31 @@
 <div id="arranque" class="arranque" aria-hidden="true"><img src="/img/arranque.gif" alt=""></div>
 <header class="cab"><div class="contenedor cab-in"><a class="marca" href="/" aria-label="CasasCuba Real Estate – inicio"><img class="logo" src="/img/logo.png" alt="" width="106" height="52" onerror="this.remove()"><span class="marca-texto">CasasCuba <em>Real Estate</em></span></a><div class="cab-acc"><a class="btn-ico" href="/favoritos/" aria-label="Favoritos"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.6-7.5 10-7.5 10z"/></svg></a><button class="btn-ico" type="button" data-abre="ajustes" aria-expanded="false" aria-controls="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div></header>
 <main class="pagina inicio-app">
-<section class="portada" id="portada" aria-label="CasasCuba Real Estate">
-  <p class="portada-letrero" id="letrero" aria-live="polite">Propiedades verificadas</p>
+<section class="portada hero" id="portada" aria-label="CasasCuba Real Estate">
+  <div class="hero-marca" aria-hidden="true">
+    <svg class="hero-casa" viewBox="0 0 64 48" width="64" height="48" fill="none" stroke="#d9b96a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 24 32 4l26 20"/><path d="M14 20v22h36V20"/><path d="M32 40s-7-4.6-7-9.2a3.6 3.6 0 0 1 7-1.3 3.6 3.6 0 0 1 7 1.3C39 35.4 32 40 32 40z" fill="#d9b96a" stroke="none"/></svg>
+    <span class="hero-wordmark">CasasCuba</span>
+    <span class="hero-linea"></span>
+    <span class="hero-real">REAL ESTATE</span>
+  </div>
+  <p class="hero-sub" data-i18n="nuevos">Gestión Inmobiliaria en Cuba</p>
+  <p class="portada-letrero" id="letrero" aria-live="polite">Propiedades verificadas. Gestión profesional.</p>
   <form class="portada-buscar" action="/catalogo/" method="get" role="search">
     <label class="sr" for="bq">Buscar por zona o precio</label>
     <input id="bq" name="zona" type="search" placeholder="Buscar por zona o precio" data-i18n-ph="buscar" autocomplete="off">
   </form>
+  <div class="hero-botones">
+    <a class="hero-btn hero-oro" href="/catalogo/"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sep"></span><span data-i18n="explorarProp">Explorar Propiedades</span><span class="chev" aria-hidden="true">›</span></a>
+    <a class="hero-btn" href="/vender/"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span class="sep"></span><span data-i18n="venderProp">Vender mi Propiedad</span><span class="chev" aria-hidden="true">›</span></a>
+  </div>
+  <ul class="hero-valores">
+    <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span data-i18n="valVerif">Información Verificada</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l4-4 4 3 3-2 3 3 4-4"/><path d="M7 16l2 2 2-2 2 2 2-2"/></svg><span data-i18n="valAsesoria">Asesoría Profesional</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-i18n="valInv">Inversión Segura</span></li>
+  </ul>
 </section>
 <section class="portada-bajo">
-  <h1 data-i18n="h1Inicio">CasasCuba Real Estate Propiedades Verificadas</h1>
-  <div class="pills-app">
-    <a class="pill pill-oro" href="/comprar/" data-i18n="comprarPill">Quiero comprar propiedad</a>
-    <a class="pill" href="/vender/" data-i18n="venderPill">Quiero vender propiedad</a>
-  </div>
+  <h1 class="sr" data-i18n="h1Inicio">CasasCuba Real Estate Propiedades Verificadas</h1>
 </section>
 <section class="bloque-app" id="pregunta-casascuba">
   <div class="cab-sec"><h2>Pregunta a CasasCuba</h2></div>
