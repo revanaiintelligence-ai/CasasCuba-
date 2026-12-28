@@ -31,7 +31,7 @@
     document.documentElement.setAttribute('data-tema', t);
     document.querySelectorAll('[data-set-tema]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-set-tema') === t)); });
   }
-  function tema() { return leer(CLAVE_TEMA, 'claro') === 'oscuro' ? 'oscuro' : 'claro'; }
+  function tema() { return leer(CLAVE_TEMA, 'oscuro') === 'claro' ? 'claro' : 'oscuro'; }
 
   // ---------- Idioma (solo textos de la interfaz; el contenido sigue en español) ----------
   var IDIOMA = {
