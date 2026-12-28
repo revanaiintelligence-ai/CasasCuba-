@@ -235,5 +235,18 @@
     var tr = document.getElementById('traducir');
     if (tr) tr.href = 'https://translate.google.com/translate?sl=es&tl=en&u=' + encodeURIComponent(location.href);
     pintarFavoritos();
+    bandaFoto();
   });
+
+  // Foto horizontal debajo de la barra superior en cada página (no en la portada, que ya tiene su foto).
+  function bandaFoto() {
+    if (document.getElementById('portada') || document.querySelector('.banda-foto')) return;
+    var cab = document.querySelector('header.cab');
+    if (!cab) return;
+    var b = document.createElement('div');
+    b.className = 'banda-foto';
+    b.setAttribute('aria-hidden', 'true');
+    b.innerHTML = '<img src="/img/portada-patio-hd.jpg" alt="" width="1290" height="860" decoding="async">';
+    cab.insertAdjacentElement('afterend', b);
+  }
 })();
