@@ -3,6 +3,7 @@ const ENV = window.CC_ENV || {};
 const app = document.getElementById('app');
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PANEL_CF = 'https://dash.cloudflare.com/c4e5c1719d34e6d1c975472ed98c0aa8/web-analytics';
 const numero = (n) => Number(n || 0).toLocaleString('es-CU');
 const fechaCorta = (s) => { const [a, m, d] = String(s).split('-'); return d && m ? d + '/' + m : s; };
 
@@ -29,10 +30,10 @@ function tabla(titulo, filas, clave, total) {
   if (!filas.length) return '<section><h2>' + titulo + '</h2><p class="nota">Sin datos todavía.</p></section>';
   const cuerpo = filas.map((f) => {
     const pct = total ? Math.round((f.visitas / total) * 100) : 0;
-    return '<tr><td>' + esc(f[clave]) + '</td><td class="num">' + numero(f.visitas) + '</td><td class="num">' + pct + '%</td></tr>';
+    return '<tr><td>' + esc(f[clave]) + '</td><td class="cifra">' + numero(f.visitas) + '</td><td class="cifra">' + pct + '%</td></tr>';
   }).join('');
   return '<section><h2>' + titulo + '</h2><div class="tabla-wrap"><table><thead><tr><th>' + (clave === 'fuente' ? 'Origen' : 'País') +
-    '</th><th class="num">Visitas</th><th class="num">%</th></tr></thead><tbody>' + cuerpo + '</tbody></table></div></section>';
+    '</th><th class="cifra">Visitas</th><th class="cifra">%</th></tr></thead><tbody>' + cuerpo + '</tbody></table></div></section>';
 }
 
 function pintar(datos, dias) {
@@ -40,8 +41,8 @@ function pintar(datos, dias) {
     '<button class="btn btn-sec btn-peq" data-dias="' + n + '"' + (n === dias ? ' aria-pressed="true"' : '') + '>' + n + ' días</button>').join(' ');
   app.innerHTML =
     '<header class="a-top"><a class="btn btn-sec btn-peq" href="/admin/">← Panel</a><span class="marca-texto">Visitas <em style="font-style:normal">del sitio</em></span><span class="sp"></span></header>' +
-    '<main class="a-main" style="padding:16px;max-width:900px;margin:0 auto">' +
-    '<p>' + botones + '</p>' +
+    '<main class="a-main visitas">' +
+    '<div class="visitas-controles">' + botones + ' <a class="btn btn-sec btn-peq" href="' + PANEL_CF + '" target="_blank" rel="noopener">Ver en Cloudflare Analytics ↗</a></div>' +
     '<p class="nota">Cargas de página registradas por Cloudflare Web Analytics en los últimos ' + dias + ' días (' +
     esc(fechaCorta((datos.rango || {}).desde ? datos.rango.desde.slice(0, 10) : '')) + ' a hoy). Total: <strong>' + numero(datos.total) + '</strong>.</p>' +
     '<section><h2>Visitas por día</h2>' + grafica(datos.diario) + '</section>' +
