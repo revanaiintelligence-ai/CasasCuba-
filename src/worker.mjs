@@ -120,7 +120,14 @@ export default {
     else if (path === '/robots.txt') res = await robots(request);
     else if (path === '/config.js') res = await envConfig();
     else if (path === '/api/cliente/chat' && request.method === 'GET') res = await historial(request, env);
-    else if (path === '/api/cliente/chat' && request.method === 'POST') res = await responder(request, env);
+    else if (path === '/api/cliente/chat' && request.method === 'POST') {
+      // Diagnóstico: si el chat falla fuera de control, se registra el error real y se devuelve al cliente.
+      try { res = await responder(request, env); }
+      catch (err) {
+        console.error('chat responder', err && err.stack ? err.stack : String(err));
+        res = new Response(JSON.stringify({ error: 'No se pudo enviar. Inténtelo de nuevo.', detalle: String(err && err.message || err).slice(0, 300) }), { status: 500, headers: { 'content-type': 'application/json; charset=utf-8' } });
+      }
+    }
     else if (path.startsWith('/api/cliente/')) res = await manejarCliente(request, env);
     else if (path === '/api/visitas' && request.method === 'GET') res = await visitasAdmin(request, env);
     else if (path === '/catalogo' || path === '/catalogo/') {
