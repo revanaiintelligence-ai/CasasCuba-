@@ -36,7 +36,7 @@
   <p class="hero-sub" data-i18n="nuevos">Gestión Inmobiliaria en Cuba</p>
   <p class="portada-letrero" id="letrero" aria-live="polite">Propiedades verificadas. Gestión profesional.</p>
   <form class="portada-buscar" action="/catalogo/" method="get" role="search">
-    <label class="sr" for="bq">Buscar por zona o precio</label>
+    <label class="sr" for="bq" data-i18n="buscar">Buscar por zona o precio</label>
     <input id="bq" name="zona" type="search" placeholder="Buscar por zona o precio" data-i18n-ph="buscar" autocomplete="off">
   </form>
   <div class="hero-botones">
@@ -53,11 +53,11 @@
   <h1 class="sr" data-i18n="h1Inicio">CasasCuba Real Estate Propiedades Verificadas</h1>
 </section>
 <section class="bloque-app" id="pregunta-casascuba">
-  <div class="cab-sec"><h2>Pregunta a CasasCuba</h2></div>
-  <p class="peq">Escriba lo que busca y nuestro asistente le responde con propiedades de nuestro catálogo. Puede hacer 5 preguntas al día. Para una respuesta más precisa, indique zona, precio y número de habitaciones.</p>
+  <div class="cab-sec"><h2 data-i18n="preguntaH2">Pregunta a CasasCuba</h2></div>
+  <p class="peq" data-i18n="preguntaTxt">Escriba lo que busca y nuestro asistente le responde con propiedades de nuestro catálogo. Puede hacer 5 preguntas al día. Para una respuesta más precisa, indique zona, precio y número de habitaciones.</p>
   <form class="buscar-app" action="/cliente/chat/" method="get" role="search">
-    <label class="sr" for="pq">Su pregunta</label>
-    <input id="pq" name="pregunta" type="text" maxlength="300" autocomplete="off" placeholder="Ej.: casa de 3 habitaciones en Miramar">
+    <label class="sr" for="pq" data-i18n="suPregunta">Su pregunta</label>
+    <input id="pq" name="pregunta" type="text" maxlength="300" autocomplete="off" data-i18n-ph="ejPregunta" placeholder="Ej.: casa de 3 habitaciones en Miramar">
   </form>
   <div class="pills-app">
     <a class="pill" href="/cliente/chat/?pregunta=%C2%BFQu%C3%A9%20casas%20hay%20en%20Miramar%3F" data-i18n="preguntaPill1">¿Qué casas hay en Miramar?</a>
@@ -71,14 +71,14 @@
   <p class="vacio" id="dest-vacio" hidden data-i18n="prontoDest">Pronto verá propiedades destacadas aquí.</p>
 </section>
 <section class="bloque-app" id="blog-destacado">
-  <div class="cab-sec"><h2>Del blog</h2><a href="/blog/">Ver todo</a></div>
+  <div class="cab-sec"><h2 data-i18n="delBlog">Del blog</h2><a href="/blog/" data-i18n="verTodo">Ver todo</a></div>
   <div class="carrusel" aria-label="Artículos destacados del blog"><a class="carrusel-tarjeta" href="/blog/comprar-vivienda-playa-o-vedado-la-habana/"><span class="carrusel-tit">Comprar en Playa o Vedado: diferencias de entorno, tipologías y necesidades</span><span class="carrusel-res">Cómo elegir entre Playa y Vedado según su forma de vida.</span><span class="carrusel-ver">Leer artículo →</span></a><a class="carrusel-tarjeta" href="/blog/documentos-revisar-antes-comprar-vivienda-cuba/"><span class="carrusel-tit">Documentos que conviene revisar antes de comprar una vivienda en Cuba</span><span class="carrusel-res">La documentación es parte esencial de la evaluación de una casa.</span><span class="carrusel-ver">Leer artículo →</span></a><a class="carrusel-tarjeta" href="/blog/preguntas-antes-visitar-propiedad-cuba/"><span class="carrusel-tit">Qué preguntas hacer antes de visitar una propiedad en Cuba</span><span class="carrusel-res">Preguntas previas que ahorran tiempo en cada visita.</span><span class="carrusel-ver">Leer artículo →</span></a><a class="carrusel-tarjeta" href="/blog/que-significa-propiedad-verificada-cuba-niveles/"><span class="carrusel-tit">Qué significa que una propiedad esté verificada: niveles y alcance</span><span class="carrusel-res">Qué se comprueba realmente y hasta dónde llega cada nivel.</span><span class="carrusel-ver">Leer artículo →</span></a><a class="carrusel-tarjeta" href="/blog/como-trabajamos-metodologia-gestion-inmobiliaria/"><span class="carrusel-tit">Cómo trabajamos: nuestra metodología de gestión inmobiliaria</span><span class="carrusel-res">Así organizamos la captación, las visitas y el seguimiento.</span><span class="carrusel-ver">Leer artículo →</span></a></div>
 </section>
 <section class="bloque-app" id="mapa-inicio">
-  <div class="cab-sec"><h2>Propiedades en el mapa</h2></div>
-  <p class="peq">Cada círculo muestra una zona aproximada de 300 m. La ubicación exacta solo se comparte en privado.</p>
+  <div class="cab-sec"><h2 data-i18n="mapaH2">Propiedades en el mapa</h2></div>
+  <p class="peq" data-i18n="mapaTxt">Cada círculo muestra una zona aproximada de 300 m. La ubicación exacta solo se comparte en privado.</p>
   <div id="mapa-todas" style="height:360px;border-radius:8px;position:relative;z-index:0"></div>
-  <p class="peq" id="mapa-vacio" hidden>Todavía no hay propiedades marcadas en el mapa.</p>
+  <p class="peq" id="mapa-vacio" data-i18n="mapaVacio" hidden>Todavía no hay propiedades marcadas en el mapa.</p>
 </section>
 </main>
 <footer class="pie"><div class="contenedor"><p class="marca-pie">CASASCUBA REAL ESTATE</p><p>Gestión inmobiliaria residencial · Cuba</p><p>WhatsApp: <a href="https://wa.me/5355661906" target="_blank" rel="noopener">+53 55661906</a> · <a href="https://wa.me/5350153709" target="_blank" rel="noopener">+53 50153709</a></p><p class="redes"><a id="wa-canal" href="https://whatsapp.com/" target="_blank" rel="noopener" aria-label="Canal de WhatsApp de CasasCuba" title="Canal de WhatsApp" hidden><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.4A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.4 1.3-1.95 1.35-.5.05-1.1.07-1.8-.12a14 14 0 0 1-4.8-2.65 9 9 0 0 1-2-2.5c-.5-1-.5-1.9.1-2.55.2-.25.45-.3.6-.3h.45c.15 0 .35-.05.55.4l.75 1.8c.05.15.1.3 0 .5l-.3.45c-.15.15-.3.3-.1.6.2.3.85 1.4 1.85 2.25 1.25 1.1 2.3 1.45 2.65 1.6.3.15.5.1.65-.1l.85-1c.2-.25.4-.2.65-.1l1.65.8c.25.1.4.2.5.3.05.15.05.65-.2 1.3Z"/></svg></a><a href="https://www.facebook.com/profile.php?id=61597252812416" target="_blank" rel="noopener" aria-label="Facebook de CasasCuba Real Estate"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="currentColor"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.09 24 18.1 24 12.07z"/></svg></a></p><p>© CasasCuba</p></div><section class="pie-app" aria-label="Aplicación y opiniones">
