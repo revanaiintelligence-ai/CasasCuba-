@@ -227,12 +227,23 @@
 
   if (btnRefrescar) btnRefrescar.addEventListener('click', cargarHistorial);
 
+  // Empezar de nuevo: cierra la conversación actual y limpia la pantalla.
+  var btnNuevo = document.getElementById('chat-nuevo');
+  if (btnNuevo) btnNuevo.addEventListener('click', function () {
+    if (!window.confirm('¿Empezar una conversación nueva? Se borrará lo que se ve en pantalla.')) return;
+    btnNuevo.disabled = true;
+    fetch('/api/cliente/chat/reiniciar', { method: 'POST', credentials: 'same-origin' })
+      .then(function (r) { if (!r.ok) throw new Error('reiniciar'); hilo.innerHTML = ''; ocultarError(); cargarHistorial(); })
+      .catch(function () { mostrarError('No se pudo empezar una conversación nueva. Inténtelo de nuevo.'); })
+      .then(function () { btnNuevo.disabled = false; });
+  });
+
   fetch('/api/cliente/yo', { credentials: 'same-origin' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
       if (d && d.codigo) {
         zona.hidden = false;
-        quien.textContent = 'Hola, ' + d.nombre + ' · ' + d.codigo;
+        quien.textContent = d.codigo;
         cargarHistorial();
       } else {
         login.hidden = false;

@@ -1203,3 +1203,7 @@ body { background: var(--negro); }
 html[lang="en"] [data-lang="es"] { display: none !important; }
 html:not([lang="en"]) [data-lang="en"] { display: none !important; }
 .aviso-trad { font-style: italic; opacity: .8; margin-top: .4rem; }
+
+.chat-nuevo { appearance: none; border: 1px solid #d4af37; border-radius: 999px; background: transparent; color: #fff; font: 600 .62rem/1 Montserrat, sans-serif; letter-spacing: .04em; padding: 5px 9px; cursor: pointer; flex: 0 0 auto; }
+.chat-nuevo:hover, .chat-nuevo:focus-visible { background: #d4af37; color: #0b0b0b; outline: none; }
+.chat-nuevo:disabled { opacity: .5; cursor: default; }
