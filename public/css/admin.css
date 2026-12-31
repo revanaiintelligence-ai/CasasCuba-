@@ -111,3 +111,8 @@ a.num:hover { border-color: var(--oro); text-decoration: none; }
 /* Compartir el sitio */
 .comp-vista img { display: block; width: 100%; max-width: 760px; border-radius: 12px; border: 1px solid var(--borde, #d4af37); }
 .comp-canales { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Clientes y chats */
+.chat-adm-msg { padding: 8px 10px; border-radius: 8px; margin: 6px 0; }
+.chat-adm-msg.cl { background: rgba(212,175,55,.14); }
+.chat-adm-msg.as { background: rgba(0,0,0,.28); }
