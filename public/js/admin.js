@@ -247,19 +247,26 @@
   function fechaHora(t) {
     return t ? new Date(t).toLocaleString('es-CU', { timeZone: 'America/Havana', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
   }
+  // Teléfono con enlaces para llamar y escribir por WhatsApp (solo panel de administrador).
+  function contactoCliente(tel) {
+    var digitos = String(tel || '').replace(/\D/g, '');
+    if (!digitos) return '<span class="peq">sin teléfono</span>';
+    var wa = (digitos.length === 8 ? '53' + digitos : digitos);
+    return e(tel) + ' <a href="tel:+' + e(wa) + '">Llamar</a> · <a target="_blank" rel="noopener" href="https://wa.me/' + e(wa) + '">WhatsApp</a>';
+  }
   async function vistaClientesChat() {
     var id = new URLSearchParams((location.hash.split('?')[1]) || '').get('id');
-    var clientes = chk(await sb.from('clientes').select('id,codigo,nombre,tipo,estado,created_at').order('created_at', { ascending: false }).limit(500)).data || [];
+    var clientes = chk(await sb.from('clientes').select('id,codigo,nombre,telefono,tipo,estado,created_at').order('created_at', { ascending: false }).limit(500)).data || [];
     if (id) return detalleClienteChat(clientes, id);
     var convs = chk(await sb.from('conversaciones').select('cliente_id').order('created_at', { ascending: false }).limit(5000)).data || [];
     var num = {};
     convs.forEach(function (c) { num[c.cliente_id] = (num[c.cliente_id] || 0) + 1; });
     var filas = clientes.map(function (c) {
-      return '<tr><td>' + e(c.codigo) + '</td><td>' + e(c.nombre || '') + '</td><td>' + e(c.tipo || '') + '</td><td>' + e(c.estado || '') + '</td><td>' + e(fechaHora(c.created_at)) + '</td><td>' + (num[c.id] || 0) +
+      return '<tr><td>' + e(c.codigo) + '</td><td>' + e(c.nombre || '') + '</td><td>' + contactoCliente(c.telefono) + '</td><td>' + e(c.tipo || '') + '</td><td>' + e(c.estado || '') + '</td><td>' + e(fechaHora(c.created_at)) + '</td><td>' + (num[c.id] || 0) +
         '</td><td><a href="#/clientes-chat?id=' + e(c.id) + '">Ver chats</a></td></tr>';
     }).join('') || '<tr><td colspan="7">Aún no hay clientes registrados.</td></tr>';
     $('#vista').innerHTML = '<h1>Clientes y chats</h1><p class="peq">Revise qué preguntan los clientes y qué respuesta reciben. Solo visible para administradores.</p>' +
-      '<div class="tabla-wrap"><table class="tabla"><thead><tr><th>Cliente</th><th>Nombre</th><th>Tipo</th><th>Estado</th><th>Registrado</th><th>Conversaciones</th><th></th></tr></thead><tbody>' + filas + '</tbody></table></div>';
+      '<div class="tabla-wrap"><table class="tabla"><thead><tr><th>Cliente</th><th>Nombre</th><th>Teléfono</th><th>Tipo</th><th>Estado</th><th>Registrado</th><th>Conversaciones</th><th></th></tr></thead><tbody>' + filas + '</tbody></table></div>';
   }
   async function detalleClienteChat(clientes, id) {
     var c = clientes.find(function (x) { return x.id === id; });
@@ -277,6 +284,7 @@
       return '<div class="panel-bloque"><h2>Conversación del ' + e(fechaHora(cv.created_at)) + '</h2>' + cuerpo + '</div>';
     }).join('') || '<p class="peq">Este cliente aún no ha usado el chat.</p>';
     $('#vista').innerHTML = '<h1>' + e(c ? c.codigo + (c.nombre ? ' · ' + c.nombre : '') : 'Cliente') + '</h1>' +
+      (c ? '<p>Contacto: ' + contactoCliente(c.telefono) + '</p>' : '') +
       '<p class="peq"><a href="#/clientes-chat">← Volver a clientes y chats</a></p>' + html;
   }
 
