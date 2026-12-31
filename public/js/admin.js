@@ -136,7 +136,7 @@
     ['#/propiedades?estado=vendido', 'Propiedades vendidas'], ['#/propiedades?estado=alquilado', 'Propiedades alquiladas'],
     ['#/propiedades?estado=retirado', 'Propiedades retiradas'], ['-'],
     ['#/ubicaciones', 'Categorías y ubicaciones'], ['#/mapa', 'Mapa y ubicación exacta'], ['#/whatsapp', 'Configuración de WhatsApp'],
-    ['#/catalogo', 'Configuración del catálogo'], ['#/estadisticas', 'Estadísticas'], ['#/uso-chat', 'Uso del chat'], ['#/contenido', 'Contenido del sitio'], ['#/compartir', 'Compartir el sitio'], ['-'],
+    ['#/catalogo', 'Configuración del catálogo'], ['#/estadisticas', 'Estadísticas'], ['#/uso-chat', 'Uso del chat'], ['#/clientes-chat', 'Clientes y chats'], ['#/contenido', 'Contenido del sitio'], ['#/compartir', 'Compartir el sitio'], ['-'],
     ['/admin/solicitudes/?tipo=publicar', 'Solicitudes de vendedores'], ['/admin/solicitudes/?tipo=comprar', 'Solicitudes de compradores'],
     ['/admin/solicitudes/?tipo=valoracion', 'Comentarios y valoraciones'], ['/admin/solicitudes/', 'Todas las solicitudes'], ['-'], ['/admin/blog/', 'Blog y artículos'], ['/admin/visitas/', 'Visitas del sitio']
   ];
@@ -171,7 +171,7 @@
       nueva: function () { return vistaForm(null); },
       editar: function () { return vistaForm(seg[1]); },
       propiedades: function () { return vistaLista(p); },
-      ubicaciones: vistaUbicaciones, mapa: vistaMapa, whatsapp: vistaWhatsApp, catalogo: vistaCatalogo, estadisticas: vistaEstadisticas, 'uso-chat': vistaUsoChat, contenido: vistaContenido, compartir: vistaCompartir
+      ubicaciones: vistaUbicaciones, mapa: vistaMapa, whatsapp: vistaWhatsApp, catalogo: vistaCatalogo, estadisticas: vistaEstadisticas, 'uso-chat': vistaUsoChat, 'clientes-chat': vistaClientesChat, contenido: vistaContenido, compartir: vistaCompartir
     };
     var f = vistas[seg[0]] || vistas.panel;
     Promise.resolve().then(f).catch(function (err) { fallo(err); vista.innerHTML = '<p class="aviso-config">No se pudo cargar esta pantalla: ' + e(err.message) + '</p>'; });
@@ -243,6 +243,51 @@
   }
 
   // Uso del chat: llamadas a Gemini por día y resultado (para saber el límite real).
+  // ---------------------------------------------------------------- clientes y chats (solo administradores)
+  function fechaHora(t) {
+    return t ? new Date(t).toLocaleString('es-CU', { timeZone: 'America/Havana', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  }
+  // Teléfono con enlaces para llamar y escribir por WhatsApp (solo panel de administrador).
+  function contactoCliente(tel) {
+    var digitos = String(tel || '').replace(/\D/g, '');
+    if (!digitos) return '<span class="peq">sin teléfono</span>';
+    var wa = (digitos.length === 8 ? '53' + digitos : digitos);
+    return e(tel) + ' <a href="tel:+' + e(wa) + '">Llamar</a> · <a target="_blank" rel="noopener" href="https://wa.me/' + e(wa) + '">WhatsApp</a>';
+  }
+  async function vistaClientesChat() {
+    var id = new URLSearchParams((location.hash.split('?')[1]) || '').get('id');
+    var clientes = chk(await sb.from('clientes').select('id,codigo,nombre,telefono,tipo,estado,created_at').order('created_at', { ascending: false }).limit(500)).data || [];
+    if (id) return detalleClienteChat(clientes, id);
+    var convs = chk(await sb.from('conversaciones').select('cliente_id').order('created_at', { ascending: false }).limit(5000)).data || [];
+    var num = {};
+    convs.forEach(function (c) { num[c.cliente_id] = (num[c.cliente_id] || 0) + 1; });
+    var filas = clientes.map(function (c) {
+      return '<tr><td>' + e(c.codigo) + '</td><td>' + e(c.nombre || '') + '</td><td>' + contactoCliente(c.telefono) + '</td><td>' + e(c.tipo || '') + '</td><td>' + e(c.estado || '') + '</td><td>' + e(fechaHora(c.created_at)) + '</td><td>' + (num[c.id] || 0) +
+        '</td><td><a href="#/clientes-chat?id=' + e(c.id) + '">Ver chats</a></td></tr>';
+    }).join('') || '<tr><td colspan="7">Aún no hay clientes registrados.</td></tr>';
+    $('#vista').innerHTML = '<h1>Clientes y chats</h1><p class="peq">Revise qué preguntan los clientes y qué respuesta reciben. Solo visible para administradores.</p>' +
+      '<div class="tabla-wrap"><table class="tabla"><thead><tr><th>Cliente</th><th>Nombre</th><th>Teléfono</th><th>Tipo</th><th>Estado</th><th>Registrado</th><th>Conversaciones</th><th></th></tr></thead><tbody>' + filas + '</tbody></table></div>';
+  }
+  async function detalleClienteChat(clientes, id) {
+    var c = clientes.find(function (x) { return x.id === id; });
+    var convs = chk(await sb.from('conversaciones').select('id,created_at').eq('cliente_id', id).order('created_at', { ascending: false }).limit(100)).data || [];
+    var ids = convs.map(function (x) { return x.id; });
+    var msgs = ids.length ? (chk(await sb.from('mensajes').select('conversacion_id,rol,contenido,created_at').in('conversacion_id', ids).order('created_at', { ascending: true }).limit(5000)).data || []) : [];
+    var porConv = {};
+    msgs.forEach(function (m) { (porConv[m.conversacion_id] = porConv[m.conversacion_id] || []).push(m); });
+    var html = convs.map(function (cv) {
+      var lista = porConv[cv.id] || [];
+      var cuerpo = lista.length ? lista.map(function (m) {
+        var quien = m.rol === 'usuario' ? 'Cliente' : 'Asistente';
+        return '<div class="chat-adm-msg ' + (m.rol === 'usuario' ? 'cl' : 'as') + '"><p class="mini" style="margin:0 0 4px">' + quien + ' · ' + e(fechaHora(m.created_at)) + '</p><p style="white-space:pre-wrap;margin:0">' + e(m.contenido) + '</p></div>';
+      }).join('') : '<p class="peq">Sin mensajes en esta conversación.</p>';
+      return '<div class="panel-bloque"><h2>Conversación del ' + e(fechaHora(cv.created_at)) + '</h2>' + cuerpo + '</div>';
+    }).join('') || '<p class="peq">Este cliente aún no ha usado el chat.</p>';
+    $('#vista').innerHTML = '<h1>' + e(c ? c.codigo + (c.nombre ? ' · ' + c.nombre : '') : 'Cliente') + '</h1>' +
+      (c ? '<p>Contacto: ' + contactoCliente(c.telefono) + '</p>' : '') +
+      '<p class="peq"><a href="#/clientes-chat">← Volver a clientes y chats</a></p>' + html;
+  }
+
   async function vistaUsoChat() {
     var desde = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
     var filas = chk(await sb.from('uso_ia').select('created_at,resultado,tokens_entrada,tokens_salida').gte('created_at', desde).order('created_at', { ascending: false }).limit(5000)).data || [];
