@@ -486,17 +486,45 @@
       im.src = u;
     });
   }
-  function redimensionar(img, max, calidad) {
+  // Marca de agua: logotipo dorado en la esquina inferior derecha (28 % del ancho) sobre una tarjeta oscura suave.
+  // Con tarjeta = true (foto con otro logotipo) va una tarjeta negra opaca pegada a la esquina, con filete dorado.
+  var LOGO_IMG = null;
+  function cargarLogo() {
+    if (LOGO_IMG) return Promise.resolve(LOGO_IMG);
+    return new Promise(function (ok, no) {
+      var im = new Image();
+      im.onload = function () { LOGO_IMG = im; ok(im); };
+      im.onerror = function () { no(new Error('No se pudo cargar el logotipo de la marca de agua.')); };
+      im.src = '/img/logo-casascuba.png';
+    });
+  }
+  function dibujarMarca(ctx, W, H, logo, tarjeta) {
+    if (!tarjeta) {
+      var lw = Math.round(W * 0.28), lh = Math.round(logo.height * lw / logo.width), p = Math.round(W * 0.025), m = Math.round(W * 0.03);
+      var cw = lw + 2 * p, ch = lh + 2 * p, x0 = W - cw - m, y0 = H - ch - m;
+      ctx.fillStyle = 'rgba(10,10,10,0.6)'; ctx.fillRect(x0, y0, cw, ch);
+      ctx.drawImage(logo, x0 + p, y0 + p, lw, lh);
+    } else {
+      var lw2 = Math.round(W * 0.30 * 0.93), lh2 = Math.round(logo.height * lw2 / logo.width), p2 = Math.round(W * 0.30 * 0.035);
+      var cw2 = lw2 + 2 * p2, ch2 = lh2 + 2 * p2, x2 = W - cw2, y2 = H - ch2;
+      ctx.fillStyle = 'rgba(14,14,14,0.92)'; ctx.fillRect(x2, y2, cw2, ch2);
+      ctx.fillStyle = '#d4af37'; ctx.fillRect(x2, y2, cw2, Math.max(2, Math.round(W * 0.003)));
+      ctx.drawImage(logo, x2 + p2, y2 + p2, lw2, lh2);
+    }
+  }
+  function redimensionar(img, max, calidad, marca) {
     var w = img.width || img.naturalWidth, h = img.height || img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
     var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
     var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+    if (marca) dibujarMarca(ctx, c.width, c.height, marca.logo, marca.tarjeta);
     return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(new Error('No se pudo comprimir la imagen.')); }, 'image/jpeg', calidad); });
   }
-  async function prepararFoto(file) {
+  async function prepararFoto(file, tarjeta) {
     var img = await cargarImagen(file);
-    var full = await redimensionar(img, 1600, 0.82), thumb = await redimensionar(img, 480, 0.78);
+    var marca = { logo: await cargarLogo(), tarjeta: !!tarjeta };
+    var full = await redimensionar(img, 1600, 0.82, marca), thumb = await redimensionar(img, 480, 0.78, marca);
     if (img.close) img.close();
-    return { full: full, thumb: thumb };
+    return { full: full, thumb: thumb, original: file };
   }
   function uid() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
 
@@ -602,6 +630,7 @@
       '</div></details>' +
       '<details class="form-sec" open id="sec-fotos"><summary>6. Fotografías</summary><div class="form-cuerpo">' +
         '<div class="subir"><label class="btn btn-sec" for="f-archivos">📷 Añadir fotos desde la galería</label><input id="f-archivos" type="file" accept="image/jpeg,image/png,image/webp" multiple>' +
+          '<label class="peq" style="margin-left:10px"><input id="f-tarjeta" type="checkbox"> Foto con otro logotipo (tarjeta negra)</label>' +
         '<p class="ayuda">Puedes elegir varias a la vez (JPG, PNG o WebP). Se reducen automáticamente antes de subirse. Usa ◀ ▶ para cambiar el orden y ★ para la principal.</p><p class="progreso" id="prog"></p></div>' +
         '<button type="button" class="btn btn-sec btn-peq" id="b-calidad">🔍 Revisar calidad de fotos</button><p class="ayuda" id="calidad-info"></p>' +
         '<div class="fotos-grid" id="fotos-grid"></div>' +
@@ -693,8 +722,8 @@
     for (var i = 0; i < ok.length; i++) {
       $('#prog').textContent = 'Preparando foto ' + (i + 1) + ' de ' + ok.length + '…';
       try {
-        var r = await prepararFoto(ok[i]);
-        FORM.fotos.push({ key: uid(), nueva: true, blobFull: r.full, blobThumb: r.thumb, url: URL.createObjectURL(r.thumb), principal: FORM.fotos.length === 0 });
+        var r = await prepararFoto(ok[i], $('#f-tarjeta') && $('#f-tarjeta').checked);
+        FORM.fotos.push({ key: uid(), nueva: true, blobFull: r.full, blobThumb: r.thumb, blobOriginal: r.original, url: URL.createObjectURL(r.thumb), principal: FORM.fotos.length === 0 });
         pintarFotos();
       } catch (err) { fallo(err); }
     }
@@ -817,6 +846,10 @@
     var nuevas = FORM.fotos.filter(function (f) { return f.nueva; });
     for (var j = 0; j < nuevas.length; j++) {
       var f = nuevas[j], base = propId + '/' + uid();
+      prog.textContent = 'Guardando original ' + (j + 1) + ' de ' + nuevas.length + '…';
+      // Original sin marca en bucket privado (solo administradores). Se sube primero: si falla, no queda nada publicado.
+      var extO = f.blobOriginal.type === 'image/png' ? 'png' : (f.blobOriginal.type === 'image/webp' ? 'webp' : 'jpg');
+      chk(await sb.storage.from('fotos-originales').upload(base + '_orig.' + extO, f.blobOriginal, { contentType: f.blobOriginal.type, upsert: false }));
       prog.textContent = 'Subiendo foto ' + (j + 1) + ' de ' + nuevas.length + '…';
       chk(await sb.storage.from('fotos').upload(base + '.jpg', f.blobFull, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false }));
       chk(await sb.storage.from('fotos').upload(base + '_t.jpg', f.blobThumb, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false }));
