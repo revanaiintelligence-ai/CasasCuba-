@@ -1,0 +1,59 @@
+{
+  "version": 2,
+  "nombre": "Protocolo de mejora de fotos y renders de CasasCuba",
+  "estado": "borrador, pendiente de aprobación del gerente",
+  "principio": "La foto y el render deben representar la propiedad tal como es o como podría quedar en sus mismos espacios. Nada que el comprador use para decidir puede ser falso.",
+  "marca_de_agua": {
+    "aplica_a": "todas las fotos y renders publicados, sin excepción",
+    "logotipo": "logotipo dorado CasasCuba (PNG con fondo transparente)",
+    "posicion": "esquina inferior derecha",
+    "ancho_relativo": 0.28,
+    "fondo": "tarjeta oscura semitransparente detrás del logotipo",
+    "con_otro_logotipo": "tarjeta negra opaca pegada a la esquina, con filete dorado superior",
+    "orden": "última capa del proceso"
+  },
+  "etiquetas": {
+    "foto_mejorada": "Imagen mejorada",
+    "render_ambientado": "Recreación ilustrativa",
+    "personas_avatar": "Ilustración: personas ficticias, con fines ilustrativos"
+  },
+  "flujo": [
+    { "paso": 1, "nombre": "original", "accion": "guardar la foto sin modificar en carpeta privada", "automatico": true },
+    { "paso": 2, "nombre": "control_calidad", "accion": "resolución mínima, enfoque y horizonte recto; si no cumple, pedir otra foto", "automatico": true },
+    { "paso": 3, "nombre": "correccion_basica", "accion": "exposición, contraste suave, balance de blancos y reducción de ruido", "automatico": true },
+    { "paso": 4, "nombre": "uniformidad", "accion": "misma temperatura de color en las fotos de una propiedad", "automatico": true },
+    { "paso": 5, "nombre": "limpieza_visual", "accion": "retirar basura del suelo, cables sueltos visibles, objetos personales y polvo superficial; con revisión manual", "automatico": false },
+    { "paso": 6, "nombre": "cielo", "accion": "solo realzar el cielo existente (saturación y contraste suave); no reemplazar", "automatico": true },
+    { "paso": 7, "nombre": "marca_de_agua", "accion": "aplicar logotipo o tarjeta negra según corresponda", "automatico": true },
+    { "paso": 8, "nombre": "exportacion", "accion": "JPG sRGB, lado mayor entre 1600 y 2000 píxeles; original conservada", "automatico": true },
+    { "paso": 9, "nombre": "revision_y_aprobacion", "accion": "comparación antes y después; publicar solo con aprobación explícita del gerente", "automatico": false }
+  ],
+  "renders": {
+    "permitido": [
+      "ambientación: muebles, decoración, iluminación y colores dentro de los espacios reales",
+      "personas avatar en escenas de uso, con la etiqueta personas_avatar; nunca presentadas como propietarios ni testimonio",
+      "modernizar acabados interiores (pisos, pintura, cocina), con la etiqueta render_ambientado"
+    ],
+    "prohibido": [
+      "añadir piscinas, ampliaciones, pisos o vistas que la propiedad no tiene",
+      "cambiar fachada, número, forma o tamaño de los espacios",
+      "mostrar cielos o paisajes fuera de ventanas que no existen",
+      "presentar un render como foto real de la propiedad"
+    ],
+    "coherencia": "ventanas, puertas y dimensiones deben coincidir con la foto original"
+  },
+  "prohibido_en_fotos": [
+    "ocultar o retocar grietas, humedades, filtraciones o cableado fijo",
+    "cambiar la forma de los espacios, la fachada o el número de la casa",
+    "añadir elementos que no existen",
+    "reemplazar cielos o vistas"
+  ],
+  "revision_humana": {
+    "obligatoria_antes_de_publicar": true,
+    "quien_aprueba": "gerente de CasasCuba"
+  },
+  "pendiente": [
+    "aprobación del gerente sobre esta versión",
+    "conexión con el MCP (paso posterior, requiere despliegue)"
+  ]
+}
